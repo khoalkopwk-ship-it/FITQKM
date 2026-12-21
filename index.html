@@ -1,0 +1,70 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phòng thử áo</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:25px;max-width:1260px;background:#f5f4ee;color:#172e30;font:15px/1.45 system-ui}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font:normal 40px Georgia;margin:4px 0}small,b{color:#146452}main{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}section,nav{background:white;padding:15px;border:1px solid #dddcd5;border-radius:17px}nav{margin:18px 0}button,.btn,select,a{background:#e5efeb;color:#124f49;border:none;border-radius:9px;padding:10px;cursor:pointer;font:600 14px system-ui;text-decoration:none}#go{background:#07574e;color:white;padding:13px 25px}canvas,img{display:block;width:100%;height:clamp(300px,51vh,590px);object-fit:contain;background:#f6f7f7;margin:12px 0;border-radius:10px;touch-action:none}canvas{cursor:crosshair}input[type=file]{display:none}input{accent-color:#07574e}#status{color:#8a4427;max-width:720px}footer{margin:16px 0}p{margin:8px 0}#download:not([href]){display:none}@media(max-width:820px){main{grid-template-columns:1fr}body{padding:12px}}
+</style>
+<header><div><small>XỬ LÝ ẢNH SỐ　/　THÂN TRÊN</small><h1>Phòng thử áo</h1></div><button id="reset">Khôi phục mẫu minh họa</button></header>
+<p>Chọn ảnh chính diện, hai tay buông, nền trơn. Kéo các chấm để khớp viền áo. Chấm vàng ở cổ là điểm lấy màu da.</p>
+<nav><label>Áo đang mặc <select id="before"><option>Tay dài</option><option>Tay ngắn</option></select></label>
+<label>Áo mới <select id="after"><option>Tay ngắn</option><option>Tay dài</option></select></label>
+<label>Ánh sáng <input id="light" type="range" min="0" max="100" value="55"></label>
+<label><input type="checkbox" id="auto"> YOLO26s-seg</label><button id="go">Thử áo →</button></nav>
+<main>
+<section><header><b>01　Ảnh người</b><label class="btn">Tải ảnh<input type="file" id="person" accept="image/*"></label></header>
+<canvas id="left"></canvas>
+<select id="mode"><option value="p">Viền áo cũ</option><option value="t">Áo mới trên người</option><option value="brush">Tô vùng giữ nguyên</option></select>
+<button id="clear">Xóa nét</button><p>Hai chấm xanh đánh dấu tâm cổ tay. Tô lên tóc hoặc bàn tay nếu chúng che áo.</p></section>
+<section><header><b>02　Sản phẩm</b><label class="btn">Tải áo<input id="shirt" type="file" accept="image/*"></label></header>
+<canvas id="right"></canvas><p>Ưu tiên PNG tách nền, áo trải phẳng. Chỉnh cả hai mép cửa tay, đường cổ và gấu.</p><button id="copy">Lấy viền áo cũ làm đích</button></section>
+<section><header><b>03　Kết quả</b><select id="view"><option value="result">Ảnh ghép</option><option value="old">Áo cũ</option><option value="new">Áo mới</option><option value="gap">Cần bù</option><option value="skin">Da ước lượng</option><option value="rest">Bù nền</option></select></header>
+<img id="out" alt="Nhấn Thử áo để xem"><a id="download" download="thu-ao.png">Tải PNG ↓</a></section></main>
+<footer><span id="status" role="status"></span><small>Ảnh minh họa tổng hợp · Da bị che chỉ là ước lượng</small></footer>
+<script>
+const $=id=>document.getElementById(id), make=()=>document.createElement('canvas'),ctx=c=>c.getContext('2d')
+let A=make(),B=make(),C=make(),p,s,t,data,demoA,demoB,revision=0
+function scaled(arr,c,w,h){return arr.map(([x,y])=>[x*c.width/w,y*c.height/h])}
+function body(long){return scaled([[119,154],[157,180],[193,154],[251,185],...(long?[[276,435],[244,435]]:[[286,278],[235,288]]),[234,279],[243,461],[68,461],[79,279],...(long?[[67,435],[35,435]]:[[76,288],[28,278]]),[58,185],[51,444],[260,444],[155,149]],A,331,549)}
+function product(long){return scaled([[168,50],[240,87],[312,50],[387,80],...(long?[[473,443],[403,453]]:[[475,191],[377,234]]),[363,208],[368,484],[112,484],[117,208],...(long?[[77,453],[7,443]]:[[103,234],[5,191]]),[93,80]],B,480,520)}
+function path(g,pts){g.beginPath();pts.forEach(v=>g.lineTo(...v));g.closePath()}
+function sample(){
+ if(demoA){
+ let g=ctx(A);g.fillStyle='#f0eeea';g.fillRect(0,0,331,549)
+ g.fillStyle='#bd8969';g.fillRect(124,103,63,90)
+ for(let x of [51,260]){g.beginPath();g.ellipse(x,468,15,34,0,0,7);g.fill()}
+ g.lineWidth=32;g.strokeStyle='#bd8969';for(let i of [0,1]){g.beginPath();g.moveTo(i?250:60,245);g.lineTo(i?260:51,460);g.stroke()}
+ g.beginPath();g.ellipse(155,84,45,61,0,0,7);g.fill()
+ g.fillStyle='#233137';g.beginPath();g.ellipse(155,53,46,35,0,Math.PI,2*Math.PI);g.fill()
+ for(let x of [137,174])g.fillRect(x,81,7,4);g.fillRect(144,113,23,2)
+ g.fillStyle='#948f81';g.fillRect(69,430,174,119)
+ let grad=g.createLinearGradient(45,0,275,0);['#142236','#374b65','#152031'].forEach((c,i)=>grad.addColorStop(i/2,c));g.fillStyle=grad;path(g,p.slice(0,13));g.fill()}
+ if(demoB){let g=ctx(B);g.clearRect(0,0,480,520);g.save();path(g,s);g.clip();g.fillStyle='#14796d';g.fillRect(0,0,480,520);g.fillStyle='#ffdda0';for(let i=0;i<3;i++)g.fillRect(0,147+i*13,480,5);g.font='bold 39px Georgia';g.fillText('MỘC',186,244);g.restore()}
+}
+function reset(){demoA=demoB=true;A.width=C.width=331;A.height=C.height=549;B.width=480;B.height=520;$('before').selectedIndex=$('after').selectedIndex=0;$('auto').checked=false;$('light').value=55;$('mode').value='p';p=body(true);t=body(false).slice(0,13);s=product(false);sample();draw();run()}
+function points(c){return c===$('right')?s:$('mode').value==='t'?t:p}
+function draw(){revision++;data=null;$('download').removeAttribute('href');$('out').removeAttribute('src');$('status').textContent='Đã thay đổi đầu vào. Nhấn Thử áo để cập nhật.'
+ for(let [c,src] of [[$('left'),A],[$('right'),B]]){
+ c.width=src.width;c.height=src.height;let g=ctx(c);g.drawImage(src,0,0);let v=points(c)
+ if(src===A){g.drawImage(C,0,0);if($('mode').value==='brush')continue}
+ path(g,v.slice(0,13));g.lineWidth=c.width/240;g.strokeStyle=v===t?'#ec552c':'#11b9aa';g.stroke()
+ v.forEach(([x,y],i)=>{g.beginPath();g.arc(x,y,c.width/72,0,7);g.fillStyle=i===15?'gold':i>=13?'#1675db':v===t?'#ec552c':'#087367';g.fill();g.strokeStyle='white';g.stroke()})}}
+for(let c of [$('left'),$('right')]){
+ let idx=-1
+ function pos(e){let r=c.getBoundingClientRect(),k=Math.min(r.width/c.width,r.height/c.height);return [c.width/2+(e.clientX-r.left-r.width/2)/k,c.height/2+(e.clientY-r.top-r.height/2)/k].map((z,i)=>Math.max(0,Math.min(z,(i?c.height:c.width)-1)))}
+ c.onpointerdown=e=>{let [x,y]=pos(e),ds=points(c).map(([u,v])=>Math.hypot(x-u,y-v));idx=ds.indexOf(Math.min(...ds));c.setPointerCapture(e.pointerId);c.onpointermove(e)}
+ c.onpointermove=e=>{if(idx<0)return;let v=pos(e);if(c===$('left')&&$('mode').value==='brush'){let g=ctx(C);g.fillStyle='#f6584777';g.beginPath();g.arc(...v,C.width*.027,0,7);g.fill()}else points(c)[idx]=v;draw()}
+ c.onpointercancel=c.onpointerup=()=>idx=-1}
+for(let [id,c] of [['person',A],['shirt',B]])$(id).onchange=async e=>{
+ try{let im=await createImageBitmap(e.target.files[0]),k=Math.min(1,960/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;ctx(c).drawImage(im,0,0,c.width,c.height);im.close()
+ if(c===A){demoA=false;C.width=A.width;C.height=A.height;p=body(!$('before').selectedIndex);t=body($('after').selectedIndex).slice(0,13)}else{demoB=false;s=product($('after').selectedIndex)}draw()}catch{$('status').textContent='Không đọc được ảnh.'}e.target.value=''}
+$('before').onchange=()=>{p=body(!$('before').selectedIndex);sample();draw()}
+$('after').onchange=()=>{s=product($('after').selectedIndex);t=body($('after').selectedIndex).slice(0,13);sample();draw()}
+$('clear').onclick=()=>{C.width=A.width;draw()}
+$('copy').onclick=()=>{t=p.slice(0,13).map(a=>a.slice());$('mode').value='t';draw()}
+$('mode').onchange=$('auto').onchange=$('light').oninput=draw
+function show(){if(!data)return;$('out').src=data.masks[$('view').value]||data.result;$('download').href=$('out').src}
+async function run(){let rev=revision;$('go').disabled=true;$('status').textContent='Đang xử lý…'
+ try{let f=new FormData();f.append('params',JSON.stringify({p,s,t,light:$('light').value/100,auto:$('auto').checked}))
+ for(let [name,c] of [['person',A],['shirt',B],['protect',C]])f.append(name,await new Promise(r=>c.toBlob(r)),'image.png')
+ let r=await fetch('/fit',{method:'POST',body:f}),d=await r.json();if(rev!==revision)return;if(!r.ok)throw Error(d.detail);data=d;show();$('status').textContent=d.ms+' ms · '+(d.warning>50?'Có khoảng trống giữa thân. Kéo lại gấu hoặc cổ áo mới.':'Kiểm tra mép tay, cổ và vùng bù nền trước khi tải.')}
+ catch(e){$('status').textContent=e.message}finally{$('go').disabled=false}}
+$('view').onchange=show;$('go').onclick=run;$('reset').onclick=reset;reset()
+</script></html>

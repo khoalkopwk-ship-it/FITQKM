@@ -1,0 +1,7 @@
+# Virtual environment & Python cache
+.venv/
+__pycache__/
+*.py[cod]
+
+# Backup weights exceeding GitHub 100MB file size limit
+upper_runs/train_upper_backup/weights/*.pt
