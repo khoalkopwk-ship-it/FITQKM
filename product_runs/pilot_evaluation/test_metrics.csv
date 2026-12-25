@@ -1,0 +1,51 @@
+﻿image,category,method,quality,status,actual_method,iou,dice,boundary_f1,seconds
+01_Ao_thun_tay_ngan/tshirt_011.jpg,01_Ao_thun_tay_ngan,auto,approved,ok,Lab + Flood Fill,0.5247437108663344,0.6883041485944987,0.33073653875387266,0.6799
+01_Ao_thun_tay_ngan/tshirt_011.jpg,01_Ao_thun_tay_ngan,flood,approved,ok,Flood Fill,0.07080786129483752,0.1322512914860665,0.0,0.3196
+01_Ao_thun_tay_ngan/tshirt_011.jpg,01_Ao_thun_tay_ngan,lab,approved,ok,Lab + Flood Fill,0.5247437108663344,0.6883041485944987,0.33073653875387266,0.3308
+01_Ao_thun_tay_ngan/tshirt_011.jpg,01_Ao_thun_tay_ngan,grabcut,approved,ok,Lab + GrabCut,0.33929748044651153,0.5066797860821665,0.31402131599163297,0.5985
+01_Ao_thun_tay_ngan/tshirt_011.jpg,01_Ao_thun_tay_ngan,unet,approved,ok,Product U-Net,0.2671678884917009,0.42167717619440087,0.10060148419787653,0.6467
+02_Polo_tay_ngan/polo_010.jpg,02_Polo_tay_ngan,auto,approved,ok,Lab + GrabCut,0.9959378450859757,0.9979647888715446,1.0,0.5704
+02_Polo_tay_ngan/polo_010.jpg,02_Polo_tay_ngan,flood,approved,ok,Flood Fill,0.9961845753162759,0.9980886413356241,1.0,0.3607
+02_Polo_tay_ngan/polo_010.jpg,02_Polo_tay_ngan,lab,approved,ok,Lab + Flood Fill,0.9942419458622909,0.9971126602017092,0.998575273072661,0.3729
+02_Polo_tay_ngan/polo_010.jpg,02_Polo_tay_ngan,grabcut,approved,ok,Lab + GrabCut,0.9959439880104783,0.9979678728391749,1.0,0.4966
+02_Polo_tay_ngan/polo_010.jpg,02_Polo_tay_ngan,unet,approved,ok,Product U-Net,0.9574153065895382,0.9782444260719212,0.5045809242404372,0.3009
+03_So_mi_tay_dai/shirt_long_013.jpg,03_So_mi_tay_dai,auto,approved,ok,Lab + GrabCut,0.9632010798138742,0.9812556540618781,0.8036518732570319,0.2517
+03_So_mi_tay_dai/shirt_long_013.jpg,03_So_mi_tay_dai,flood,approved,ok,Flood Fill,0.9884148785019491,0.9941736899963357,0.9991406134465701,0.0795
+03_So_mi_tay_dai/shirt_long_013.jpg,03_So_mi_tay_dai,lab,approved,ok,Lab + Flood Fill,0.928090625513052,0.9627043596730245,0.5481603688302297,0.0797
+03_So_mi_tay_dai/shirt_long_013.jpg,03_So_mi_tay_dai,grabcut,approved,ok,Lab + GrabCut,0.9631805523982724,0.9812450018635586,0.8036518732570319,0.2389
+03_So_mi_tay_dai/shirt_long_013.jpg,03_So_mi_tay_dai,unet,approved,ok,Product U-Net,0.9679718440253051,0.9837252976601615,0.937891502906422,0.0743
+04_So_mi_tay_ngan/shirt_short_009.jpg,04_So_mi_tay_ngan,auto,approved,ok,Lab + Flood Fill,0.020520851048791963,0.04021642679363705,0.2765026314074627,0.427
+04_So_mi_tay_ngan/shirt_short_009.jpg,04_So_mi_tay_ngan,flood,approved,ok,Flood Fill,0.8227412949845755,0.9027515832865769,0.2623365715019623,0.2731
+04_So_mi_tay_ngan/shirt_short_009.jpg,04_So_mi_tay_ngan,lab,approved,ok,Lab + Flood Fill,0.020520851048791963,0.04021642679363705,0.2765026314074627,0.215
+04_So_mi_tay_ngan/shirt_short_009.jpg,04_So_mi_tay_ngan,grabcut,approved,ok,Lab + GrabCut,0.01567637803627621,0.030868844398222888,0.03848010858970038,0.3558
+04_So_mi_tay_ngan/shirt_short_009.jpg,04_So_mi_tay_ngan,unet,approved,ok,Product U-Net,0.933920640547134,0.9658314006958573,0.44348441746063905,0.2056
+05_Ao_vest_blazer/blazer_006.jpg,05_Ao_vest_blazer,auto,approved,ok,Lab + GrabCut,0.9598244009511615,0.9795004087971657,0.763457625116057,0.292
+05_Ao_vest_blazer/blazer_006.jpg,05_Ao_vest_blazer,flood,approved,ok,Flood Fill,0.9903869371000845,0.9951702542250798,1.0,0.1608
+05_Ao_vest_blazer/blazer_006.jpg,05_Ao_vest_blazer,lab,approved,ok,Lab + Flood Fill,0.9436861233836498,0.9710272785616657,0.7121693285170275,0.165
+05_Ao_vest_blazer/blazer_006.jpg,05_Ao_vest_blazer,grabcut,approved,ok,Lab + GrabCut,0.9601711712701919,0.979680943524948,0.7655135012254517,0.2767
+05_Ao_vest_blazer/blazer_006.jpg,05_Ao_vest_blazer,unet,approved,ok,Product U-Net,0.9710545405595399,0.9853147343998695,0.8917800288987353,0.123
+06_Ao_gile/vest_006.jpg,06_Ao_gile,auto,approved,ok,Lab + GrabCut,0.9485010365912061,0.9735699584235847,0.5753748205110925,0.3441
+06_Ao_gile/vest_006.jpg,06_Ao_gile,flood,approved,ok,Flood Fill,0.9495811072396438,0.9741386020960457,0.5739647485464081,0.2788
+06_Ao_gile/vest_006.jpg,06_Ao_gile,lab,approved,ok,Lab + Flood Fill,0.9360622617418782,0.9669753708227354,0.5420193187775738,0.3131
+06_Ao_gile/vest_006.jpg,06_Ao_gile,grabcut,approved,ok,Lab + GrabCut,0.9485213920018292,0.973580681120835,0.575190142243992,0.3439
+06_Ao_gile/vest_006.jpg,06_Ao_gile,unet,approved,ok,Product U-Net,0.9470994408753745,0.9728310953133228,0.6433655776601569,0.161
+08_Ao_thun_tay_dai/long_tshirt_006.jpg,08_Ao_thun_tay_dai,auto,approved,ok,Lab + GrabCut,0.9624631055712408,0.980872560446005,0.886913941341475,0.399
+08_Ao_thun_tay_dai/long_tshirt_006.jpg,08_Ao_thun_tay_dai,flood,approved,ok,Flood Fill,0.9735743843061434,0.9866102763067899,0.989058895097051,0.2206
+08_Ao_thun_tay_dai/long_tshirt_006.jpg,08_Ao_thun_tay_dai,lab,approved,ok,Lab + Flood Fill,0.9335647042531363,0.9656410278897157,0.6161720199381093,0.2215
+08_Ao_thun_tay_dai/long_tshirt_006.jpg,08_Ao_thun_tay_dai,grabcut,approved,ok,Lab + GrabCut,0.9627492298320932,0.9810211260808425,0.886735795867341,0.4069
+08_Ao_thun_tay_dai/long_tshirt_006.jpg,08_Ao_thun_tay_dai,unet,approved,ok,Product U-Net,0.9803907343423626,0.990098284486193,0.99103300518996,0.1771
+09_Polo_tay_dai/polo_long_002.jpg,09_Polo_tay_dai,auto,approved,ok,Lab + GrabCut,0.98842665990234,0.994179649503277,0.962890537695676,0.3555
+09_Polo_tay_dai/polo_long_002.jpg,09_Polo_tay_dai,flood,approved,ok,Flood Fill,0.9924212290443536,0.9961962004594372,1.0,0.1324
+09_Polo_tay_dai/polo_long_002.jpg,09_Polo_tay_dai,lab,approved,ok,Lab + Flood Fill,0.9682254692965209,0.9838562546826325,0.8665072703236071,0.1204
+09_Polo_tay_dai/polo_long_002.jpg,09_Polo_tay_dai,grabcut,approved,ok,Lab + GrabCut,0.9887240701190502,0.9943300681827244,0.9628865894176571,0.2747
+09_Polo_tay_dai/polo_long_002.jpg,09_Polo_tay_dai,unet,approved,ok,Product U-Net,0.9232301852293505,0.9600828775669957,0.4252682346598305,0.1024
+10_Ao_len/sweater_002.jpg,10_Ao_len,auto,approved,ok,Lab + GrabCut,0.9873482634837706,0.9936338603813449,0.982344914295474,0.3709
+10_Ao_len/sweater_002.jpg,10_Ao_len,flood,approved,ok,Flood Fill,0.9838928613051615,0.9918810440780346,1.0,0.214
+10_Ao_len/sweater_002.jpg,10_Ao_len,lab,approved,ok,Lab + Flood Fill,0.9513889579418033,0.9750890042395912,0.8652111831578594,0.1996
+10_Ao_len/sweater_002.jpg,10_Ao_len,grabcut,approved,ok,Lab + GrabCut,0.9874430756203596,0.9936818696677786,0.9823444299436849,0.3515
+10_Ao_len/sweater_002.jpg,10_Ao_len,unet,approved,ok,Product U-Net,0.9562788430072195,0.977650856293282,0.7933292228192254,0.1687
+11_Hoodie/hoodie_003.jpg,11_Hoodie,auto,approved,ok,Lab + GrabCut,0.9363784113225435,0.9671440311948102,0.5543423174383783,0.3091
+11_Hoodie/hoodie_003.jpg,11_Hoodie,flood,approved,ok,Flood Fill,0.9281057317106656,0.9627124866095658,0.33133122454607616,0.1559
+11_Hoodie/hoodie_003.jpg,11_Hoodie,lab,approved,ok,Lab + Flood Fill,0.920002419403617,0.9583346459421486,0.20309006478243422,0.1696
+11_Hoodie/hoodie_003.jpg,11_Hoodie,grabcut,approved,ok,Lab + GrabCut,0.9361876302175499,0.9670422593417353,0.5462544291118585,0.2938
+11_Hoodie/hoodie_003.jpg,11_Hoodie,unet,approved,ok,Product U-Net,0.9686581210449456,0.9840795724661332,0.9125254645578196,0.1328

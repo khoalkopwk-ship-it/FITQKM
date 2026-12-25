@@ -1,0 +1,51 @@
+{
+  "test_count": 10,
+  "label_status": "approved",
+  "methods": {
+    "auto": {
+      "count": 10,
+      "ok": 10,
+      "mean_iou": 0.828734536463724,
+      "min_iou": 0.020520851048791963,
+      "mean_dice": 0.8596641487067747,
+      "mean_boundary_f1": 0.713621519981652,
+      "median_seconds": 0.36319999999999997
+    },
+    "flood": {
+      "count": 10,
+      "ok": 10,
+      "mean_iou": 0.8696110860803691,
+      "min_iou": 0.07080786129483752,
+      "mean_dice": 0.8933974069879558,
+      "mean_boundary_f1": 0.7155832053138068,
+      "median_seconds": 0.2173
+    },
+    "lab": {
+      "count": 10,
+      "ok": 10,
+      "mean_iou": 0.8120527069311076,
+      "min_iou": 0.020520851048791963,
+      "mean_dice": 0.8509261177401359,
+      "mean_boundary_f1": 0.5959143997560837,
+      "median_seconds": 0.20729999999999998
+    },
+    "grabcut": {
+      "count": 10,
+      "ok": 10,
+      "mean_iou": 0.8097894967952612,
+      "min_iou": 0.01567637803627621,
+      "mean_dice": 0.8406098453101987,
+      "mean_boundary_f1": 0.687507818564835,
+      "median_seconds": 0.3477
+    },
+    "unet": {
+      "count": 10,
+      "ok": 10,
+      "mean_iou": 0.8873187544712471,
+      "min_iou": 0.2671678884917009,
+      "mean_dice": 0.9219535721148138,
+      "mean_boundary_f1": 0.6643859862591102,
+      "median_seconds": 0.16485
+    }
+  }
+}

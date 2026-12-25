@@ -1,0 +1,13 @@
+{
+  "counts": {
+    "train": 15,
+    "val": 5,
+    "test": 9
+  },
+  "best_val_iou": 0.9573580529934406,
+  "best_epoch": 20,
+  "epochs_completed": 35,
+  "seconds": 24.7880937000009,
+  "device": "cuda",
+  "labels_sha256": "451ee9ffa876db2cbd4e8cf880b9bab68d2e362d56fc1e4065b1dee08f7d1033"
+}
