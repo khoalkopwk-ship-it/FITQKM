@@ -1,0 +1,30 @@
+{
+  "architecture": "FITQKM-ProductUNet-1",
+  "base_channels": 12,
+  "pretrained": false,
+  "size": 192,
+  "batch_size": 4,
+  "steps_per_epoch": 12,
+  "lr": 0.001,
+  "loss_name": "bce",
+  "aug_mode": "legacy",
+  "amp": true,
+  "seed": 17,
+  "select_metric": "combined",
+  "counts": {
+    "train": 15,
+    "val": 5,
+    "test": 10
+  },
+  "best_val_iou": 0.9475536118330631,
+  "best_val_dice": 0.9722252092596761,
+  "best_val_boundary_f1": 0.8406604368123153,
+  "best_select_score": 0.8941070243226892,
+  "best_epoch": 14,
+  "epochs_completed": 34,
+  "min_train_loss": 0.10077965321640174,
+  "peak_vram_mb": 167.06,
+  "seconds": 26.79,
+  "device": "cuda",
+  "labels_sha256": "63de9a6023b1a6fd632eafe9d6480aa916d92fd9db72aee75cb087b0319c1665"
+}

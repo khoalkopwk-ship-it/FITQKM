@@ -1,0 +1,11 @@
+{
+  "stage": "3",
+  "status": "PASSED",
+  "evaluated_products": 30,
+  "auto_sleeve_type_accuracy": 0.9,
+  "sleeveless_not_applicable_accuracy": 1.0,
+  "mean_neck_depth_shift_px": 26.04,
+  "mean_inner_collar_area_frac": 0.0079,
+  "mean_neck_confidence": 0.98,
+  "mean_dp_fit_cost": -0.1547
+}

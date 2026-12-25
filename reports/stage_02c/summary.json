@@ -1,0 +1,99 @@
+{
+  "stage": "2C",
+  "status": "PASSED",
+  "unit_tests": {
+    "passed": 31,
+    "failed": 0
+  },
+  "champion_checkpoint": {
+    "path": "product_runs/exp_2c8_resnet18_384_boundary/best.pt",
+    "architecture": "FITQKM-ProductUNet-ResNet18",
+    "input_size": 384,
+    "size_mb": 50.952,
+    "sha256": "616aff3cdb2fbbee9e1e6e28b06788189a6a6539077146ee276cf7717f0309b8",
+    "license": "BSD-3-Clause (torchvision ResNet18 ImageNet weights, cached inside checkpoint for offline inference)"
+  },
+  "validation_best": [
+    {
+      "config": "resnet18_384_boundary_refined",
+      "count": 5,
+      "ok": 5,
+      "failed_or_lt85": 0,
+      "mean_iou": 0.9927857356105554,
+      "median_iou": 0.9940168867529375,
+      "min_iou": 0.9835437805784418,
+      "mean_dice": 0.996373917526592,
+      "mean_precision": 0.9949584863642226,
+      "mean_recall": 0.9977949670019237,
+      "mean_boundary_f1": 0.9822931906294945,
+      "median_boundary_f1": 0.9976031957390147,
+      "min_boundary_f1": 0.920096405674209,
+      "median_seconds": 0.3438
+    },
+    {
+      "config": "resnet18_384_boundary_hybrid",
+      "count": 5,
+      "ok": 5,
+      "failed_or_lt85": 0,
+      "mean_iou": 0.992917118851584,
+      "median_iou": 0.994877695982185,
+      "min_iou": 0.9835437805784418,
+      "mean_dice": 0.9964402674513824,
+      "mean_precision": 0.994772374297573,
+      "mean_recall": 0.9981147008384716,
+      "mean_boundary_f1": 0.9834797372852627,
+      "median_boundary_f1": 0.9990200881920628,
+      "min_boundary_f1": 0.920096405674209,
+      "median_seconds": 0.908
+    }
+  ],
+  "pilot_benchmark_before": {
+    "config": "05_baseline_unet_192",
+    "count": 10,
+    "ok": 10,
+    "failed_or_lt85": 1,
+    "mean_iou": 0.8873187544712471,
+    "median_iou": 0.9568470747983788,
+    "min_iou": 0.2671678884917009,
+    "mean_dice": 0.9219535721148138,
+    "mean_precision": 0.9109414210184781,
+    "mean_recall": 0.9361497849591508,
+    "mean_boundary_f1": 0.6643859862591102,
+    "median_boundary_f1": 0.7183474002396911,
+    "min_boundary_f1": 0.10060148419787653,
+    "median_seconds": 0.19724999999999998
+  },
+  "pilot_benchmark_after_refined": {
+    "config": "15_2c5_resnet18_384_refined",
+    "count": 10,
+    "ok": 10,
+    "failed_or_lt85": 0,
+    "mean_iou": 0.9924251354088625,
+    "median_iou": 0.9954345354949171,
+    "min_iou": 0.9792544258142672,
+    "mean_dice": 0.996187586981369,
+    "mean_precision": 0.9946390955788983,
+    "mean_recall": 0.9977501956146849,
+    "mean_boundary_f1": 0.9699995956669388,
+    "median_boundary_f1": 0.9940244867367418,
+    "min_boundary_f1": 0.8372073677656472,
+    "median_seconds": 0.25405
+  },
+  "pilot_benchmark_after_hybrid": {
+    "config": "16_2c6_resnet18_384_hybrid",
+    "count": 10,
+    "ok": 10,
+    "failed_or_lt85": 0,
+    "mean_iou": 0.9905529118406555,
+    "median_iou": 0.9928715869145138,
+    "min_iou": 0.9792544258142672,
+    "mean_dice": 0.9952420679553388,
+    "mean_precision": 0.9922792992901626,
+    "mean_recall": 0.9982402041536556,
+    "mean_boundary_f1": 0.9707537659523047,
+    "median_boundary_f1": 0.995327469356013,
+    "min_boundary_f1": 0.8372073677656472,
+    "median_seconds": 0.49935
+  },
+  "dataset_expansion_plan": "datasets/manifests/expansion_plan.csv (65 unlabeled prioritized; 30 approved GT)"
+}

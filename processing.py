@@ -29,7 +29,7 @@ def read_image(path, mode="RGB"):
 
 def read_mask(path, original_size, size):
     with Image.open(path) as im:
-        # Masks exported by FITQKM are already in display orientation.
+        im = ImageOps.exif_transpose(im)
         if im.size not in (original_size, size):
             raise ValueError(f"Mask có kích thước {im.size}, cần {original_size} hoặc {size}.")
         return np.asarray(im.convert("L").resize(size, Image.Resampling.NEAREST)) >= 128
@@ -111,18 +111,67 @@ def analyze_person(path, radius=0, mask_path=None, backend="auto"):
         "seconds":round(perf_counter()-start,4),"input":str(path),
         "mask_input":str(mask_path) if mask_path else None})
 
-def analyze_product(path, method="auto", weights=None, gt_path=None):
-    from product_seg import segment, flood, valid, iou
+def analyze_product(path, method="auto", weights=None, gt_path=None, refine_unet=False):
+    from product_seg import segment, flood, valid, iou, refine_product_mask, assess_mask_quality
     start=perf_counter()
     rgba,original=read_image(path,"RGBA")
-    if method=="unet" and rgba[:,:,3].min()>=128:
+    if method in ("unet", "hybrid") and rgba[:,:,3].min()>=128:
         import cv2
         from product_model import predict_product
         rgb=np.ascontiguousarray(rgba[:,:,:3]); mask,prob,info=predict_product(rgb,weights)
-        if not valid(mask):raise ValueError("Product U-Net không tạo mask hợp lệ.")
-        alpha=np.rint(cv2.GaussianBlur(mask.astype(np.float32),(3,3),.55)*255).astype(np.uint8)
+        if not valid(mask):
+            if method=="unet":raise ValueError("Product U-Net không tạo mask hợp lệ.")
+            mask = None
+        selected_method = "Product U-Net"
+        fallback_used = False
+        warnings = []
+        if mask is not None and (refine_unet or method == "hybrid"):
+            ref_mask, alpha = refine_product_mask(rgb, mask, prob)
+            mask = ref_mask
+            selected_method = "Product U-Net + Boundary Refinement"
+        elif mask is not None:
+            alpha = np.rint(cv2.GaussianBlur(mask.astype(np.float32),(3,3),.55)*255).astype(np.uint8)
+
+        # Compute GT-free quality diagnostics (Stage 2C.6)
+        qual = assess_mask_quality(rgb, mask, prob) if mask is not None else {'quality_score': 0.0, 'is_anomalous': True, 'warnings': ['U-Net không tạo được mask hợp lệ.']}
+        warnings.extend(qual['warnings'])
+
+        # Hybrid quality-gated fallback (never uses Ground Truth)
+        if method == "hybrid" and qual['is_anomalous']:
+            candidates = []
+            if mask is not None:
+                candidates.append((selected_method, mask, alpha, qual['quality_score'], qual))
+            for fb_method in ('flood', 'auto'):
+                try:
+                    fb_imgs, fb_meta = segment(rgba, fb_method)
+                    fb_m = fb_imgs['mask'] > 0
+                    fb_m_ref, fb_a_ref = refine_product_mask(rgb, fb_m, None)
+                    fb_q = assess_mask_quality(rgb, fb_m_ref, None, peer_masks=[mask] if mask is not None else None)
+                    candidates.append((f"Hybrid Fallback ({fb_meta['method']})", fb_m_ref, fb_a_ref, fb_q['quality_score'], fb_q))
+                except Exception:
+                    pass
+            if not candidates:
+                raise ValueError("Hybrid không tạo được mask hợp lệ.")
+            best = max(candidates, key=lambda c: c[3])
+            if best[0] != selected_method and best[3] >= qual['quality_score'] + 0.08:
+                selected_method, mask, alpha, _, qual = best
+                fallback_used = True
+                warnings = list(qual['warnings']) + [f"Đã kích hoạt dự phòng Hybrid ({selected_method}) do dấu hiệu bất thường ở U-Net."]
+
         cut=rgba.copy();cut[:,:,3]=alpha;overlay=rgb.copy();overlay[mask]=np.rint(rgb[mask]*.65+np.array([30,190,105])*.35).astype(np.uint8)
-        diff=(rgb*.55).astype(np.uint8);meta={"method":"Product U-Net","requested_method":method,"area_fraction":float(mask.mean()),"review_required":True,"warnings":["Mô hình chuyên biệt cần được nghiệm thu trên tập kiểm thử độc lập."],**info}
+        diff=(rgb*.55).astype(np.uint8)
+        meta={
+            "method": selected_method,
+            "requested_method": method,
+            "automation_mode": "automatic",
+            "fallback_used": fallback_used,
+            "area_fraction": float(mask.mean()),
+            "quality_score": qual['quality_score'],
+            "quality_diagnostics": {k: v for k, v in qual.items() if k != 'warnings'},
+            "review_required": bool(qual['is_anomalous'] or fallback_used or warnings),
+            "warnings": warnings,
+            **info,
+        }
         try:
             baseline=flood(rgb)
             if valid(baseline):
@@ -130,12 +179,13 @@ def analyze_product(path, method="auto", weights=None, gt_path=None):
         except ValueError:pass
         images={"product":rgba,"mask":mask.astype(np.uint8)*255,"cutout":cut,"alpha":alpha,"overlay":overlay,"difference":diff}
     else:
-        images,meta=segment(rgba,"auto" if method=="unet" else method)
-        if method=="unet":meta["requested_method"]="unet";meta["warnings"].append("Giữ alpha có sẵn, không chạy U-Net.")
+        images,meta=segment(rgba,"auto" if method in ("unet","hybrid") else method)
+        meta["automation_mode"]="automatic"
+        if method in ("unet","hybrid"):meta["requested_method"]=method;meta["warnings"].append("Giữ alpha có sẵn, không chạy U-Net.")
     h,w=rgba.shape[:2]
     if gt_path is not None:
-        from product_dataset import metrics
-        ref=read_mask(gt_path,original,(w,h));meta["reference_metrics"]=metrics(images["mask"]>0,ref);meta["reference_path"]=str(gt_path)
+        from product_dataset import extended_metrics
+        ref=read_mask(gt_path,original,(w,h));meta["reference_metrics"]=extended_metrics(images["mask"]>0,ref);meta["reference_path"]=str(gt_path)
     return ImageResult(images,{**meta,"width":w,"height":h,"seconds":round(perf_counter()-start,4),"input":str(path),"note":"Mask không chứa nhãn giải phẫu; cần kiểm tra cổ, ve áo và vùng mở."})
 
 def save_result(result, directory, prefix):

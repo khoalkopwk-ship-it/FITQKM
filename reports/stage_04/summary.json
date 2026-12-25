@@ -1,0 +1,13 @@
+{
+  "stage": "4",
+  "status": "PASSED",
+  "total_real_person_images": 27,
+  "pipeline_ok": 24,
+  "validation_severity_counts": {
+    "warning": 7,
+    "rejected": 13,
+    "ok": 7
+  },
+  "median_seconds": 0.2965,
+  "raised_arm_flagged": true
+}

@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image
 from product_labeler import save_label,read_rows,group_map
 from product_model import ProductUNet,letterbox,predict_product
-from train_product import load_data
+from train_product import load_data,augment,loss_fn,LOSS_CHOICES
 from processing import analyze_product
 import torch
 
@@ -37,4 +37,28 @@ class Stage2BTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):analyze_product(self.root/'test.png','unet',self.labels/'missing.pt')
     def test_reference_metrics(self):
         r=analyze_product(self.root/'train.png','flood',gt_path=self.labels/'products_gt'/'train.png');self.assertGreater(r.meta['reference_metrics']['iou'],.98)
+    def test_augmentation_invariants_and_seed(self):
+        img=np.full((192,192,3),240,np.uint8);msk=np.zeros((192,192),np.uint8);msk[40:150,50:140]=1;img[msk>0]=[35,60,95]
+        img_orig=img.copy();msk_orig=msk.copy()
+        rng1=np.random.default_rng(42);rng2=np.random.default_rng(42)
+        for _ in range(15):
+            a1,m1=augment(img,msk,rng1,mode='v2')
+            a2,m2=augment(img,msk,rng2,mode='v2')
+            self.assertEqual(a1.shape,img.shape);self.assertEqual(m1.shape,msk.shape)
+            self.assertTrue(np.array_equal(a1,a2));self.assertTrue(np.array_equal(m1,m2))
+            self.assertTrue(np.isin(m1,[0,1]).all())
+            self.assertGreater(m1.mean(),.005);self.assertLess(m1.mean(),.97)
+        self.assertTrue(np.array_equal(img,img_orig));self.assertTrue(np.array_equal(msk,msk_orig))
+    def test_multires_checkpoint_compatibility(self):
+        torch.set_num_threads(2)
+        for sz in (192,256,384):
+            p=self.labels/f'model_{sz}.pt'
+            torch.save({'architecture':'FITQKM-ProductUNet-1','size':sz,'state_dict':ProductUNet().state_dict(),'status':'trained_pending_test'},p)
+            a=np.zeros((90,130,3),np.uint8);mask,prob,meta=predict_product(a,p,'cpu')
+            self.assertEqual(mask.shape,a.shape[:2]);self.assertEqual(meta['input_size'],sz)
+    def test_loss_functions_backward(self):
+        logits=torch.randn(2,1,64,64,requires_grad=True);y=(torch.rand(2,1,64,64)>.5).float()
+        for name in LOSS_CHOICES:
+            logits.grad=None;l=loss_fn(logits,y,loss_name=name)
+            self.assertTrue(torch.isfinite(l));l.backward();self.assertIsNotNone(logits.grad)
 if __name__=='__main__':unittest.main()

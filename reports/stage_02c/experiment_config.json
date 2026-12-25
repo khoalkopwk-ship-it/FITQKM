@@ -1,0 +1,54 @@
+{
+  "stage": "2C.0",
+  "description": "Baseline audit and exact reproduction for Product Segmentation (Stage 2C.0)",
+  "date": "2026-12-25",
+  "git_branch": "refactor/desktop-virtual-tryon",
+  "git_commit_baseline": "f3b4f32",
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 3060 (12 GB VRAM)",
+    "python": "3.11.9",
+    "torch": "2.16.0+cu132",
+    "opencv": "5.1.0",
+    "numpy": "2.4.6",
+    "pillow": "12.3.0"
+  },
+  "dataset": {
+    "raw_root": "datasets/products_raw",
+    "labels_csv": "datasets/product_gt_pilot/labels.csv",
+    "labels_csv_sha256": "63de9a6023b1a6fd632eafe9d6480aa916d92fd9db72aee75cb087b0319c1665",
+    "counts": {
+      "train": 15,
+      "val": 5,
+      "test": 10
+    },
+    "pilot_test_note": "Observed development benchmark (10 images); NOT final independent test set."
+  },
+  "baseline_unet_checkpoint": {
+    "path": "product_runs/pilot_approved/best.pt",
+    "exists": true,
+    "size_bytes": 1117813,
+    "size_mb": 1.066,
+    "sha256": "da9a73309f8d840c35355ebfc7ef92867ea735a923e15adb063552e6982399b4",
+    "metadata": {
+      "architecture": "FITQKM-ProductUNet-1",
+      "size": 192,
+      "threshold": 0.5,
+      "status": "trained_pending_test",
+      "seed": 17,
+      "best_epoch": 20
+    },
+    "num_params": 275377
+  },
+  "evaluation_protocol": {
+    "eval_resize_limit_px": 1000,
+    "boundary_f1_tolerance_formula": "max(1, round(0.005 * hypot(H, W)))",
+    "failed_prediction_score": 0.0,
+    "methods": [
+      "auto",
+      "flood",
+      "lab",
+      "grabcut",
+      "unet"
+    ]
+  }
+}

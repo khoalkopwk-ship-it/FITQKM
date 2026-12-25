@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 import cv2
 from PIL import Image,ImageDraw
-from product_seg import segment,iou
+from product_seg import segment,iou,refine_product_mask,assess_mask_quality
 from product_dataset import metrics,run
 from processing import analyze_product,save_result
 
@@ -48,4 +48,20 @@ class ProductTests(unittest.TestCase):
             self.assertEqual(report['ground_truth_cases'],1);self.assertGreater(report['methods']['auto']['mean_iou'],.97)
             with self.assertRaises(ValueError):run(inp,root/'out')
             r=analyze_product(inp/'shirt'/'a.png');p=save_result(r,root/'saved','product');self.assertTrue((p/'alpha.png').is_file())
+    def test_refine_preserves_large_opening_fills_pinhole(self):
+        m=self.gt.copy()
+        # Tiny pinhole inside shirt (should be filled)
+        m[120:123,118:121]=False
+        # Large structural opening (like gile armhole / open blazer, >5% of fg area, should NOT be filled)
+        m[80:130,90:110]=False
+        ref,alpha=refine_product_mask(self.rgba[:,:,:3],m,None)
+        self.assertTrue(ref[121,119],'Pinhole should be filled')
+        self.assertFalse(ref[105,100],'Large structural opening must be preserved')
+        self.assertEqual(alpha.shape,m.shape)
+    def test_assess_mask_quality_flags_border_anomaly(self):
+        good_q=assess_mask_quality(self.rgba[:,:,:3],self.gt)
+        self.assertFalse(good_q['is_anomalous']);self.assertGreater(good_q['quality_score'],.7)
+        bad_mask=np.zeros_like(self.gt);bad_mask[100:,:]=True # huge border touch
+        bad_q=assess_mask_quality(self.rgba[:,:,:3],bad_mask)
+        self.assertTrue(bad_q['is_anomalous']);self.assertLess(bad_q['quality_score'],good_q['quality_score'])
 if __name__=='__main__':unittest.main()

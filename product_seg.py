@@ -26,6 +26,165 @@ def border(a):
 
 def valid(mask): return .005 < float(mask.mean()) < .97
 
+def refine_product_mask(rgb, mask, prob=None, max_hole_frac=0.004):
+    """Structure-preserving adaptive boundary refinement (Stage 2C.5).
+    Preserves narrow armpit gaps, V-necks, blazer openings, and gile armholes.
+    """
+    m = np.asarray(mask, dtype=bool)
+    h, w = m.shape
+    if not m.any() or m.all():
+        return m, np.rint(m.astype(np.float32) * 255).astype(np.uint8)
+
+    # 1. Connected-component pruning: keep main garment + any substantial part (>=15% of main)
+    n_cc, labels, stats, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8), 8)
+    if n_cc >= 2:
+        areas = stats[1:, cv2.CC_STAT_AREA]
+        max_area = int(areas.max())
+        keep_ids = [1 + i for i, ar in enumerate(areas) if ar >= max(32, 0.15 * max_area)]
+        m = np.isin(labels, keep_ids)
+
+    # 2. Conditional small-hole filling (fills tiny interior pinholes, NEVER large armholes/openings)
+    fg_area = int(m.sum())
+    filled = ndi.binary_fill_holes(m)
+    holes = filled & ~m
+    if holes.any():
+        nh, h_lab, h_stats, _ = cv2.connectedComponentsWithStats(holes.astype(np.uint8), 8)
+        hole_cap = max(16, int(round(max_hole_frac * fg_area)))
+        for hid in range(1, nh):
+            if int(h_stats[hid, cv2.CC_STAT_AREA]) <= hole_cap:
+                m[h_lab == hid] = True
+
+    # 3. Narrow-band edge-aware guided refinement scaled to resolution
+    r = int(np.clip(round(min(h, w) / 480.0), 1, 3))
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
+    lo = cv2.erode(m.astype(np.uint8), kernel) > 0
+    hi = cv2.dilate(m.astype(np.uint8), kernel) > 0
+
+    guide = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(np.float32) / 255.0
+    src_p = np.clip(prob.astype(np.float32), 0.0, 1.0) if prob is not None else m.astype(np.float32)
+    win = 4 * r + 1
+    mean_g = cv2.boxFilter(guide, cv2.CV_32F, (win, win), borderType=cv2.BORDER_REFLECT)
+    mean_p = cv2.boxFilter(src_p, cv2.CV_32F, (win, win), borderType=cv2.BORDER_REFLECT)
+    mean_gp = cv2.boxFilter(guide * src_p, cv2.CV_32F, (win, win), borderType=cv2.BORDER_REFLECT)
+    var_g = np.maximum(cv2.boxFilter(guide * guide, cv2.CV_32F, (win, win), borderType=cv2.BORDER_REFLECT) - mean_g * mean_g, 0.0)
+    a_coef = (mean_gp - mean_g * mean_p) / (var_g + 0.02 ** 2)
+    b_coef = mean_p - a_coef * mean_g
+    q = cv2.boxFilter(a_coef, cv2.CV_32F, (win, win), borderType=cv2.BORDER_REFLECT) * guide + cv2.boxFilter(b_coef, cv2.CV_32F, (win, win), borderType=cv2.BORDER_REFLECT)
+    # Constrain strictly to [lo, hi] narrow band to protect thin structural details
+    q = np.clip(q, lo.astype(np.float32), hi.astype(np.float32))
+    refined = q >= 0.5
+    if not valid(refined):
+        refined = m
+        q = cv2.GaussianBlur(m.astype(np.float32), (3, 3), 0.55)
+    alpha = np.clip((q - 0.12) / 0.76, 0.0, 1.0)
+    alpha = np.rint(255.0 * alpha * alpha * (3.0 - 2.0 * alpha)).astype(np.uint8)
+    return refined, alpha
+
+
+def assess_mask_quality(rgb, mask, prob=None, peer_masks=None):
+    """GT-free mask quality & anomaly scoring at inference time (Stage 2C.6)."""
+    m = np.asarray(mask, dtype=bool)
+    h, w = m.shape
+    area = float(m.mean())
+    b_touch = float(border(m).mean())
+    n_cc, _, stats, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8), 8)
+    cc_count = max(0, n_cc - 1)
+    if cc_count > 1:
+        areas = stats[1:, cv2.CC_STAT_AREA]
+        sec_ratio = float((areas.sum() - areas.max()) / max(1, areas.sum()))
+    else:
+        sec_ratio = 0.0
+
+    # Edge alignment between mask contour and RGB/Lab image gradient
+    lab = cv2.cvtColor(rgb.astype(np.float32) / 255.0, cv2.COLOR_RGB2LAB)
+    grad_sq = np.zeros((h, w), dtype=np.float32)
+    for ch in range(3):
+        gx = cv2.Sobel(lab[:, :, ch], cv2.CV_32F, 1, 0, ksize=3)
+        gy = cv2.Sobel(lab[:, :, ch], cv2.CV_32F, 0, 1, ksize=3)
+        grad_sq += gx * gx + gy * gy
+    grad = np.sqrt(grad_sq)
+    # Dilate edge support by 2 px to allow small anti-aliasing offsets
+    grad_d = cv2.dilate(grad, np.ones((5, 5), np.uint8))
+    contour = m ^ ndi.binary_erosion(m)
+    if contour.any():
+        # Strong edge threshold relative to image background gradient
+        edge_thr = max(3.5, float(np.percentile(grad, 70)))
+        edge_support = float((grad_d[contour] >= edge_thr).mean())
+    else:
+        edge_support = 0.0
+
+    uncertain_frac = None
+    mean_entropy = None
+    if prob is not None:
+        pf = np.clip(prob.astype(np.float32), 1e-6, 1.0 - 1e-6)
+        uncertain_frac = float(((pf >= 0.2) & (pf <= 0.8)).mean())
+        mean_entropy = float((-(pf * np.log2(pf) + (1.0 - pf) * np.log2(1.0 - pf))).mean())
+
+    consensus_iou = None
+    if peer_masks:
+        ious = [iou(m, pm) for pm in peer_masks if pm is not None and valid(pm)]
+        if ious:
+            consensus_iou = float(np.median(ious))
+
+    # Composite GT-free quality score in [0, 1]
+    score = 1.0
+    warnings = []
+    anomalous = False
+
+    if not (0.04 <= area <= 0.85):
+        score -= 0.40
+        anomalous = True
+        warnings.append(f'Diện tích mask bất thường ({area:.1%}).')
+    elif area < 0.08 or area > 0.80:
+        score -= 0.12
+
+    if b_touch > 0.08:
+        score -= min(0.45, b_touch * 2.0)
+        anomalous = True
+        warnings.append(f'Mask chạm biên ảnh quá nhiều ({b_touch:.1%}).')
+    elif b_touch > 0.025:
+        score -= 0.08
+        warnings.append('Áo chạm biên ảnh hoặc nền sót.')
+
+    if cc_count > 3 or sec_ratio > 0.12:
+        score -= 0.20
+        anomalous = True
+        warnings.append(f'Mask bị phân mảnh ({cc_count} vùng liên thông).')
+
+    if edge_support < 0.25:
+        score -= 0.28
+        anomalous = True
+        warnings.append(f'Đường biên mask ít khớp biên ảnh gốc ({edge_support:.0%}).')
+    elif edge_support < 0.45:
+        score -= 0.06
+
+    if uncertain_frac is not None and uncertain_frac > 0.42:
+        score -= min(0.35, (uncertain_frac - 0.35) * 1.4)
+        anomalous = True
+        warnings.append(f'Độ bất định mô hình cao ({uncertain_frac:.1%} pixel).')
+    if mean_entropy is not None and mean_entropy > 0.82:
+        score -= 0.15
+        anomalous = True
+
+    if consensus_iou is not None and consensus_iou < 0.75:
+        score -= 0.10
+        warnings.append(f'Các thuật toán phân vùng bất đồng (IoU đồng thuận {consensus_iou:.1%}).')
+
+    score = float(np.clip(score, 0.0, 1.0))
+    return {
+        'quality_score': round(score, 4),
+        'is_anomalous': bool(anomalous or score < 0.60),
+        'area_fraction': round(area, 4),
+        'border_touch_fraction': round(b_touch, 4),
+        'cc_count': int(cc_count),
+        'secondary_area_ratio': round(sec_ratio, 4),
+        'edge_support': round(edge_support, 4),
+        'uncertain_frac': None if uncertain_frac is None else round(uncertain_frac, 4),
+        'mean_entropy': None if mean_entropy is None else round(mean_entropy, 4),
+        'consensus_iou': None if consensus_iou is None else round(consensus_iou, 4),
+        'warnings': warnings,
+    }
+
 def flood(rgb):
     rgb=rgb.astype(np.float32); edge=border(rgb)
     center=np.median(edge,axis=0)

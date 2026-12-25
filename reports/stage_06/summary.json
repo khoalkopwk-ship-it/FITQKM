@@ -1,0 +1,24 @@
+{
+  "stage": "6",
+  "status": "PASSED",
+  "inpaint_comparison": {
+    "telea": {
+      "inpainted_px": 23981.3333,
+      "protected_max_diff": 0.0,
+      "seam_gradient": 120.22,
+      "inpaint_s": 0.0612
+    },
+    "navier_stokes": {
+      "inpainted_px": 23981.3333,
+      "protected_max_diff": 0.0,
+      "seam_gradient": 119.5233,
+      "inpaint_s": 0.0684
+    },
+    "skin_aware_hybrid": {
+      "inpainted_px": 23981.3333,
+      "protected_max_diff": 0.0,
+      "seam_gradient": 123.1933,
+      "inpaint_s": 0.1669
+    }
+  }
+}

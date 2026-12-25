@@ -1,0 +1,1 @@
+﻿config,image,category,method,status,actual_method,iou,dice,precision,recall,boundary_precision,boundary_recall,boundary_f1,boundary_tol_px,quality_score,fallback_used,review_required,seconds

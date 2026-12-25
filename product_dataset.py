@@ -18,14 +18,28 @@ def dhash(path):
         im=ImageOps.exif_transpose(im).convert('L').resize((9,8),Image.Resampling.LANCZOS)
         a=np.asarray(im); return int(''.join('1' if b else '0' for b in (a[:,1:]>a[:,:-1]).ravel()),2)
 
-def metrics(p,t):
+def extended_metrics(p,t):
     p,t=p.astype(bool),t.astype(bool)
     if not t.any() or t.all():raise ValueError('Ground truth rỗng hoặc đầy.')
+    tp=int((p&t).sum());fp=int((p&~t).sum());fn=int((~p&t).sum())
     pb=p^ndi.binary_erosion(p);tb=t^ndi.binary_erosion(t)
     tol=max(1,round(.005*np.hypot(*t.shape)))
-    precision=float((pb & (ndi.distance_transform_edt(~tb)<=tol)).sum()/max(1,pb.sum()))
-    recall=float((tb & (ndi.distance_transform_edt(~pb)<=tol)).sum()/max(1,tb.sum())) if pb.any() else 0.
-    return {'iou':iou(p,t),'dice':float(2*(p&t).sum()/max(1,p.sum()+t.sum())), 'boundary_f1':2*precision*recall/max(1e-12,precision+recall)}
+    b_prec=float((pb & (ndi.distance_transform_edt(~tb)<=tol)).sum()/max(1,pb.sum()))
+    b_rec=float((tb & (ndi.distance_transform_edt(~pb)<=tol)).sum()/max(1,tb.sum())) if pb.any() else 0.
+    return {
+        'iou':iou(p,t),
+        'dice':float(2*tp/max(1,2*tp+fp+fn)),
+        'precision':float(tp/max(1,tp+fp)),
+        'recall':float(tp/max(1,tp+fn)),
+        'boundary_precision':b_prec,
+        'boundary_recall':b_rec,
+        'boundary_f1':2*b_prec*b_rec/max(1e-12,b_prec+b_rec),
+        'boundary_tol_px':int(tol),
+    }
+
+def metrics(p,t):
+    m=extended_metrics(p,t)
+    return {'iou':m['iou'],'dice':m['dice'],'boundary_f1':m['boundary_f1']}
 
 def write_csv(path, rows, fields=None):
     fields=fields or list(dict.fromkeys(k for row in rows for k in row))

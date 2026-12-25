@@ -1,0 +1,13 @@
+﻿scenario_id,difficulty,label,person,product,wear_mode,validation,visual_fit_score,verdict,landmark_nme,fold_rate,stretch,inpainted_px,skin_px,protected_max_diff,garment_color_deltaE,garment_chroma_deltaE,seam_gradient,total_seconds,ram_mb,vram_mb
+S01,Easy,Short->Short (LowContrast White),01_ao-thun-trang_UzccOMYmrog.jpg,01_Ao_thun_tay_ngan/tshirt_011.jpg,replace,ok,91.5,Phù hợp trực quan tốt,0.0042,0.00327,1.016,26593,1086,0,2.082,0.053,91.95,2.4364,1542.5,155.0
+S02,Easy,Short->Polo Short,02_ao-thun-trang_KyGuDCAj-t4.jpg,02_Polo_tay_ngan/polo_010.jpg,replace,ok,90.3,Phù hợp trực quan tốt,0.0012,0.00194,1.009,49658,16673,0,1.484,0.045,140.01,2.7813,1565.5,155.0
+S03,Medium,Short->Long Shirt,01_ao-thun-trang_UzccOMYmrog.jpg,03_So_mi_tay_dai/shirt_long_013.jpg,replace,ok,95.6,Phù hợp trực quan tốt,0.0017,0.00731,1.07,14207,551,0,1.51,0.24,137.91,1.4461,1555.1,155.0
+S04,Hard,Long->Short (Arm Skin Reconst),01_ao-dai-tay-xanh-nhat_awO5J5S75aM.jpg,02_Polo_tay_ngan/polo_010.jpg,replace,warning,90.8,Phù hợp trực quan tốt,0.0189,0.00325,1.003,45351,11827,0,2.148,0.064,109.75,2.6632,1568.6,155.0
+S05,Medium,Long->Long Hoodie,02_ao-dai-tay-den_GmcF41dXgr8.jpg,11_Hoodie/hoodie_003.jpg,replace,warning,85.2,Phù hợp trực quan tốt,0.0029,0.01322,1.215,40969,13354,0,3.747,0.271,138.77,1.4057,1569.7,155.0
+S06,Medium,Slim->Oversize,02_ao-thun-trang_KyGuDCAj-t4.jpg,01_Ao_thun_tay_ngan/tshirt_001.jpg,replace,ok,93.5,Phù hợp trực quan tốt,0.0014,0.00196,1.001,34595,8624,0,0.262,0.103,131.3,1.8358,1579.6,155.0
+S07,Medium,Shirt->Short White Shirt,02_so-mi-ngan-tay_fbwPvGN6U1Y.jpg,04_So_mi_tay_ngan/shirt_short_009.jpg,replace,ok,96.0,Phù hợp trực quan tốt,0.002,0.00551,1.04,22149,6292,0,2.673,0.187,174.17,1.6151,1582.6,155.0
+S08,Medium,Oversize->Long Polo,03_oversize-trang_rEOtqbiU9lw.jpg,09_Polo_tay_dai/polo_long_002.jpg,replace,ok,91.1,Phù hợp trực quan tốt,0.0018,0.00599,1.205,28024,7772,0,6.725,1.456,150.13,1.5984,1579.0,155.0
+S09,Hard,Layer Mode: Blazer over T-shirt,01_ao-thun-trang_UzccOMYmrog.jpg,05_Ao_vest_blazer/blazer_006.jpg,layer,ok,90.2,Phù hợp trực quan tốt,0.0013,0.00454,1.018,0,0,0,1.454,0.306,167.88,1.491,1582.4,155.0
+S10,Hard,Layer Mode: Gile over Shirt,01_so-mi-xanh-xam_-uJ3N7HLiEg.jpg,06_Ao_gile/vest_006.jpg,layer,ok,92.5,Phù hợp trực quan tốt,0.0048,0.00796,1.038,0,0,0,1.384,0.093,172.95,1.5541,1591.8,155.2
+S11,Medium,Oversize->Sweater,02_oversize-xam_xsattfek-7A.jpg,10_Ao_len/sweater_002.jpg,replace,ok,89.1,Phù hợp trực quan tốt,0.002,0.01136,1.02,23676,1383,0,2.138,0.146,165.28,1.8692,1596.0,155.0
+S12,Hard,Oversize->Long Sleeve,01_oversize-hong_ryVx7NgAzys.jpg,08_Ao_thun_tay_dai/long_tshirt_006.jpg,replace,ok,92.0,Phù hợp trực quan tốt,0.0014,0.00536,1.051,48655,3870,0,1.142,0.211,137.37,2.1878,1599.6,155.0

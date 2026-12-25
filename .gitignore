@@ -3,5 +3,6 @@
 __pycache__/
 *.py[cod]
 
-# Backup weights exceeding GitHub 100MB file size limit
+# Backup weights & archives exceeding GitHub 100MB file size limit
 upper_runs/train_upper_backup/weights/*.pt
+FITQKM_Stage2C_Input.zip.zip

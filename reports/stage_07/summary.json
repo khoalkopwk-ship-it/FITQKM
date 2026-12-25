@@ -1,0 +1,62 @@
+{
+  "stage": "7",
+  "status": "PASSED",
+  "composite_comparison": {
+    "hard": {
+      "protected_max_diff": 0.0,
+      "garment_color_deltaE": 0.0,
+      "garment_chroma_deltaE": 0.0,
+      "seam_gradient": 204.82,
+      "exterior_changed_frac": 0.0,
+      "comp_s": 0.0872
+    },
+    "alpha": {
+      "protected_max_diff": 0.0,
+      "garment_color_deltaE": 0.0,
+      "garment_chroma_deltaE": 0.0,
+      "seam_gradient": 183.63,
+      "exterior_changed_frac": 0.0,
+      "comp_s": 0.1127
+    },
+    "feather": {
+      "protected_max_diff": 0.0,
+      "garment_color_deltaE": 0.0145,
+      "garment_chroma_deltaE": 0.007,
+      "seam_gradient": 88.86,
+      "exterior_changed_frac": 0.0,
+      "comp_s": 0.1158
+    },
+    "gaussian": {
+      "protected_max_diff": 0.0,
+      "garment_color_deltaE": 0.229,
+      "garment_chroma_deltaE": 0.0795,
+      "seam_gradient": 158.395,
+      "exterior_changed_frac": 0.0,
+      "comp_s": 0.1179
+    },
+    "multiband": {
+      "protected_max_diff": 0.0,
+      "garment_color_deltaE": 2.058,
+      "garment_chroma_deltaE": 0.699,
+      "seam_gradient": 187.525,
+      "exterior_changed_frac": 0.1267,
+      "comp_s": 0.155
+    },
+    "poisson": {
+      "protected_max_diff": 0.0,
+      "garment_color_deltaE": 25.1395,
+      "garment_chroma_deltaE": 13.0475,
+      "seam_gradient": 54.91,
+      "exterior_changed_frac": 0.0686,
+      "comp_s": 0.1883
+    },
+    "edge_aware": {
+      "protected_max_diff": 0.0,
+      "garment_color_deltaE": 1.796,
+      "garment_chroma_deltaE": 0.1465,
+      "seam_gradient": 114.93,
+      "exterior_changed_frac": 0.0,
+      "comp_s": 0.236
+    }
+  }
+}

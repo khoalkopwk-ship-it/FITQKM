@@ -1,0 +1,17 @@
+﻿scenario,label,warp_method,landmark_error_px,landmark_nme,jacobian_median,fold_rate,anisotropy_stretch,visual_fit,warp_s
+S01,Short->Short (LowContrast White),similarity,37.95,0.0772,2.9775,0.0,1.0,90.6,0.0869
+S01,Short->Short (LowContrast White),affine,37.79,0.0769,2.9704,0.0,1.001,90.6,0.0854
+S01,Short->Short (LowContrast White),piecewise_affine,2.05,0.0042,2.4988,0.00327,1.016,91.5,0.0733
+S01,Short->Short (LowContrast White),tps,11.25,0.0229,3.2074,0.0,1.051,91.6,0.0964
+S03,Short->Long Shirt,similarity,44.51,0.1961,0.7262,0.0,1.0,93.0,0.0671
+S03,Short->Long Shirt,affine,34.48,0.1519,0.6805,0.0,1.03,93.8,0.0653
+S03,Short->Long Shirt,piecewise_affine,0.38,0.0017,0.5107,0.00731,1.07,95.6,0.0524
+S03,Short->Long Shirt,tps,7.0,0.0309,0.5203,0.07176,1.349,90.0,0.073
+S04,Long->Short (Arm Skin Reconst),similarity,69.01,0.1374,6.0901,0.0,1.0,89.1,0.0829
+S04,Long->Short (Arm Skin Reconst),affine,63.4,0.1262,6.0167,0.0,1.005,89.3,0.081
+S04,Long->Short (Arm Skin Reconst),piecewise_affine,9.48,0.0189,5.1331,0.00325,1.003,90.8,0.0726
+S04,Long->Short (Arm Skin Reconst),tps,20.38,0.0406,6.1036,0.0,1.093,90.8,0.0887
+S09,Layer Mode: Blazer over T-shirt,similarity,59.65,0.1882,1.2677,0.0,1.0,87.4,0.0745
+S09,Layer Mode: Blazer over T-shirt,affine,47.63,0.1503,1.1869,0.0,1.025,88.1,0.0802
+S09,Layer Mode: Blazer over T-shirt,piecewise_affine,0.42,0.0013,0.8738,0.00454,1.018,90.2,0.0666
+S09,Layer Mode: Blazer over T-shirt,tps,6.65,0.021,1.2754,0.0,1.204,90.4,0.0787

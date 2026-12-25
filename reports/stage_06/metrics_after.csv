@@ -1,0 +1,10 @@
+﻿scenario,wear_mode,inpaint_method,inpainted_px,skin_px,bg_px,protected_max_diff,seam_gradient,inpaint_s
+S04,replace,telea,45351,11827,33524,0,107.32,0.1045
+S04,replace,navier_stokes,45351,11827,33524,0,109.75,0.1142
+S04,replace,skin_aware_hybrid,45351,11827,33524,0,109.75,0.2671
+S01,replace,telea,26593,1086,25507,0,85.46,0.0769
+S01,replace,navier_stokes,26593,1086,25507,0,80.94,0.0887
+S01,replace,skin_aware_hybrid,26593,1086,25507,0,91.95,0.2319
+S09,layer,telea,0,0,0,0,167.88,0.0022
+S09,layer,navier_stokes,0,0,0,0,167.88,0.0024
+S09,layer,skin_aware_hybrid,0,0,0,0,167.88,0.0018

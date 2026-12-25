@@ -1,0 +1,34 @@
+{
+  "stage": "5",
+  "status": "PASSED",
+  "warp_comparison": {
+    "similarity": {
+      "landmark_nme": 0.1497,
+      "fold_rate": 0.0,
+      "anisotropy_stretch": 1.0,
+      "visual_fit": 90.025,
+      "warp_s": 0.0779
+    },
+    "affine": {
+      "landmark_nme": 0.1263,
+      "fold_rate": 0.0,
+      "anisotropy_stretch": 1.0152,
+      "visual_fit": 90.45,
+      "warp_s": 0.078
+    },
+    "piecewise_affine": {
+      "landmark_nme": 0.0065,
+      "fold_rate": 0.0046,
+      "anisotropy_stretch": 1.0268,
+      "visual_fit": 92.025,
+      "warp_s": 0.0662
+    },
+    "tps": {
+      "landmark_nme": 0.0289,
+      "fold_rate": 0.0179,
+      "anisotropy_stretch": 1.1743,
+      "visual_fit": 90.7,
+      "warp_s": 0.0842
+    }
+  }
+}

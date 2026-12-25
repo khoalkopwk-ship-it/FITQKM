@@ -1,0 +1,9 @@
+{
+  "stage": "8",
+  "status": "PASSED",
+  "scenarios_evaluated": 12,
+  "mean_visual_fit_score": 91.48,
+  "min_visual_fit_score": 85.2,
+  "max_visual_fit_score": 96.0,
+  "physical_sizing_disclaimer_enforced": true
+}
