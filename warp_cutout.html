@@ -1,0 +1,68 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FITQKM · TPS Warping</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1420px;padding:24px;background:#f4f5f1;color:#153b34;font:15px/1.5 system-ui}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d1dcd4}h1{font:600 36px Georgia,serif;margin:22px 0 4px}h2{font-size:17px;margin:0 0 10px}nav,.panel{background:white;border:1px solid #dbe3dd;border-radius:14px;padding:16px}nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:16px 0}button,select,input::file-selector-button{font:inherit;padding:9px;border:1px solid #cadad1;border-radius:7px;background:#eaf2ed;color:#0b5344}button{cursor:pointer}button.primary{background:#07564a;color:white;border:none}button:disabled{opacity:.4;cursor:default}label{display:flex;align-items:center;gap:6px}main{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}canvas,img{max-width:100%;width:100%;object-fit:contain;background:#edf1ef;border-radius:8px;display:block}canvas{touch-action:none;cursor:crosshair}#status{padding:12px;background:#e8eee9;border-radius:8px;white-space:pre-wrap}#status.bad{background:#ffeadc;color:#8b390f}small{color:#5b746b}#metrics{white-space:pre-line;font-variant-numeric:tabular-nums}a{color:#006c58}.outputs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.outputs a{display:block}.dots{display:flex;gap:12px;flex-wrap:wrap}.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px}.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center}@media(max-width:880px){main{grid-template-columns:1fr 1fr}.outputs{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){main{grid-template-columns:1fr}body{padding:12px}}
+</style></head><body>
+<header><b>FITQKM / 04</b><small>Geometric Warping</small></header>
+<h1>Căn áo theo hai ảnh tách nền</h1>
+<p>Chọn ảnh người đứng chính diện, tay hơi tách thân và chọn đúng loại ảnh sản phẩm. Sau khi phân tích, kéo các mốc để chỉnh nếu cần.</p>
+<nav>
+<label>Người mẫu <input type="file" id="person" accept="image/*"></label>
+<label>Áo sản phẩm <input type="file" id="shirt" accept="image/*"></label>
+<label>Ảnh sản phẩm <select id="product"><option value="flat">Áo riêng / nền trơn</option><option value="person">Áo trên người khác</option></select></label>
+<label>Cổ sản phẩm <select id="style"><option value="auto">Tự động</option><option value="edge">Giữ viền mask</option><option value="round">Cắt U</option><option value="v">Cắt V / polo</option></select></label>
+<label>Tay áo cũ <select id="oldKind"><option value="auto">Tự động</option><option value="short">Ngắn</option><option value="long">Dài</option></select></label>
+<label>Tay áo mới <select id="kind"><option value="auto">Tự động</option><option value="short">Ngắn</option><option value="long">Dài</option></select></label>
+<label>Radius <select id="radius"><option value="0">Tự động</option><option value="1">Chi tiết (1)</option><option value="2">Cân bằng (2)</option><option value="3">Khử nhiễu mạnh (3)</option></select></label>
+<button id="prep" class="primary">Phân tích</button>
+</nav>
+<div class="panel controls">
+<label>Độ rộng <input id="width" type="range" min=".75" max="1.25" step=".05" value="1"><output>1.00</output></label>
+<label>Dài thân <input id="length" type="range" min=".75" max="1.25" step=".05" value="1"><output>1.00</output></label>
+<label>Dài tay <input id="sleeve" type="range" min=".75" max="1.05" step=".05" value="1"><output>1.00</output></label>
+<button id="target" disabled>Cập nhật mốc đích</button><button id="reset" disabled>Khôi phục mốc</button>
+<label><input id="grid" type="checkbox" checked>Hiện lưới</label>
+<button id="warp" class="primary" disabled>Ghép thử</button>
+</div>
+<p id="status">Chưa phân tích ảnh.</p>
+<main>
+<section class="panel"><h2>Mốc áo nguồn</h2><canvas id="source" width="320" height="420"></canvas><small id="srcLabel">13 mốc của V5</small></section>
+<section class="panel"><h2>Mốc đích trên áo cũ</h2><canvas id="targetCanvas" width="320" height="420"></canvas><small>Điểm 1 là đáy cổ. Kéo để chỉnh. Kéo điểm theo yêu cầu.</small></section>
+<section class="panel"><h2>Kết quả ghép</h2><select id="view"><option value="preview">Ghép thô</option><option value="warped">Áo đã biến dạng</option><option value="difference">So sánh mask</option></select><img id="result" alt="Kết quả sau khi chạy"><div id="metrics"></div><a id="download" hidden>Tải ảnh đang xem</a><p><small>Ghép thô chưa tái tạo da, nền hoặc ánh sáng. Phần áo cũ còn lộ sẽ được xử lý ở bước sau.</small></p></section>
+</main>
+<section class="panel" style="margin-top:12px"><h2>Mask trung gian</h2><div class="dots"><span><i class="dot" style="background:#2f9a6e"></i>Trùng</span><span><i class="dot" style="background:#f17637"></i>Áo cũ bị lộ</span><span><i class="dot" style="background:#368bde"></i>Áo mới phủ thêm</span></div>
+<div class="outputs" id="masks"></div><button id="json" disabled style="margin-top:12px">Tải JSON mốc và số liệu</button></section>
+<script>
+const $=id=>document.getElementById(id),faces=[[0,1,12],[1,9,12],[1,6,9],[1,3,6],[1,2,3],[3,4,5],[3,5,6],[6,7,8],[6,8,9],[12,9,10],[12,10,11]];
+let data,src,tgt,pimg,simg,results,drag=null,busy=false;
+const clone=a=>a.map(p=>p.slice()),load=url=>new Promise((res,rej)=>{let i=new Image;i.onload=()=>res(i);i.onerror=rej;i.src=url});
+function status(s,b=false){$('status').textContent=s;$('status').classList.toggle('bad',b)}
+function controls(b){busy=b;for(const el of document.querySelectorAll('nav input,nav select'))el.disabled=b;for(let k of ['prep','target','reset','warp','json'])$(k).disabled=b||(k!=='prep'&&!data)}
+function render(c,im,points,arms){
+ if(!im)return;c.width=im.naturalWidth;c.height=im.naturalHeight;let g=c.getContext('2d'),r=Math.max(3,c.width/c.clientWidth*6);
+ g.drawImage(im,0,0);g.lineWidth=r*.22;
+ if(arms)for(let arm of arms){g.strokeStyle='#ffa343';g.beginPath();for(let p of arm.slice(0,3))g.lineTo(...p);g.stroke();for(let p of arm){g.beginPath();g.arc(...p,r*.55,0,7);g.fillStyle='#ffa343';g.fill()}}
+ if($('grid').checked){g.strokeStyle='#00ac9a';for(let f of faces){g.beginPath();for(let j of f)g.lineTo(...points[j]);g.closePath();g.stroke()}}
+ points.forEach(([x,y],i)=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle='#00594a';g.fill();g.strokeStyle='#fff';g.stroke();g.fillStyle='white';g.font='bold '+r+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(i,x,y)})
+}
+function draw(){if(data){render($('source'),simg,src);render($('targetCanvas'),pimg,tgt,data.arms)}}
+function clearResult(){results=null;$('result').removeAttribute('src');$('download').hidden=true;$('metrics').textContent='';fillMasks()}
+function fillMasks(){const items=data?[['Áo cũ đã tách',data.cut,'cut'],['Áo nguồn',data.shirt,'source'],['Refined áo cũ',data.old,'old'],['Alpha áo cũ',data.alpha,'alpha']]:[];if(results)for(let [l,k] of [['Mask áo mới','new'],['Cần tái tạo','gap'],['Phủ thêm','extra'],['Trùng nhau','overlap'],['So sánh màu','difference'],['Áo sau ghép','warped']])items.push([l,results.images[k],k]);$('masks').replaceChildren();for(let [label,url,k] of items){let a=document.createElement('a');a.href=url;a.download=k+'.png';let i=document.createElement('img');i.src=url;i.alt=label;a.append(i,document.createTextNode(label+' · tải PNG'));$('masks').append(a)}}
+async function post(path,body){let r=await fetch(path,body instanceof FormData?{method:'POST',body}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let d=await r.json();if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:JSON.stringify(d.detail));return d}
+$('prep').onclick=async()=>{if(!$('person').files[0]||!$('shirt').files[0])return status('Chọn đủ hai ảnh.',true);controls(true);data=null;clearResult();status('Đang chạy YOLO, refinement, V5 và Body Pose…');try{
+ let f=new FormData();for(let k of ['person','shirt'])f.append(k,$(k).files[0]);for(let k of ['product','style'])f.append(k,$(k).value);f.append('radius',$('radius').value);f.append('kind',$('kind').value);f.append('old_kind',$('oldKind').value);
+ let d=await post('/prepare',f);[pimg,simg]=await Promise.all([load(d.cut),load(d.shirt)]);data=d;src=clone(d.source);tgt=clone(d.target);
+ for(let k of ['width','length','sleeve']){$(k).value=1;$(k).dispatchEvent(new Event('input'))}
+ draw();fillMasks();$('srcLabel').textContent='Áo mới '+d.kind+' · áo cũ '+d.old_kind;
+ status('YOLO '+(100*d.confidence).toFixed(1)+'% · SHA '+d.sha.slice(0,12)+'\n'+(d.notes.join(' • ')||'Đã tạo mốc đích. Kiểm tra trước khi chạy TPS.'),!!d.notes.length);
+ }catch(e){status(e.message,true)}finally{controls(false)}};
+for(let k of ['width','length','sleeve'])$(k).oninput=()=>$(k).nextElementSibling.value=Number($(k).value).toFixed(2);
+$('target').onclick=async()=>{if(!data)return;controls(true);try{let q={token:data.token,source:src};for(let k of ['width','length','sleeve'])q[k]=Number($(k).value);tgt=(await post('/target',q)).target;clearResult();draw();status('Đã cập nhật mốc đích.')}catch(e){status(e.message,true)}finally{controls(false)}};
+$('reset').onclick=()=>{src=clone(data.source);tgt=clone(data.target);for(let k of ['width','length','sleeve']){$(k).value=1;$(k).dispatchEvent(new Event('input'))}clearResult();draw()};
+for(let k of ['source','targetCanvas']){let c=$(k);const pos=e=>{let b=c.getBoundingClientRect();return [Math.max(0,Math.min(c.width-1,(e.clientX-b.left)*c.width/b.width)),Math.max(0,Math.min(c.height-1,(e.clientY-b.top)*c.height/b.height))]};c.onpointerdown=e=>{if(!data||busy)return;let p=k==='source'?src:tgt,xy=pos(e),ds=p.map(([x,y])=>Math.hypot(x-xy[0],y-xy[1])),i=ds.indexOf(Math.min(...ds));if(ds[i]>20*c.width/c.clientWidth)return;drag={p,i};c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(drag&&!busy){drag.p[drag.i]=pos(e);clearResult();draw()}};c.onpointerup=c.onpointercancel=()=>drag=null}
+$('grid').onchange=draw;window.onresize=draw;
+function view(){if(!results)return;let k=$('view').value;$('result').src=results.images[k];$('download').href=results.images[k];$('download').download=k+'.png';$('download').hidden=false}
+$('view').onchange=view;
+$('warp').onclick=async()=>{controls(true);clearResult();status('Đang biến dạng TPS…');try{results=await post('/warp',{token:data.token,source:src,target:tgt});view();fillMasks();let m=results.metrics;$('metrics').textContent=(m.method==='TPS'?'TPS':'Affine theo tam giác · có thể cắt mất viền cong')+'\nÁo cũ bị lộ: '+m.gap_pixels+' px ('+m.gap_percent+'%)\nLệch mốc cổ so với áo cũ: '+m.neck_offset_px+' px\nLệch cao độ gấu: '+m.hem_offset_px+' px\nPhủ thêm: '+m.extra_pixels+' px\nChẩn đoán TPS trước khi chọn phương pháp\nSai số thuận: '+m.forward_error_px+' px\nSai số ngược: '+m.control_error_px+' px\nJacobians âm: '+m.fold_percent+'%\nSai khác khứ hồi: '+m.roundtrip_percent+'%';status(results.review?'Kiểm tra cổ, vùng cam và lưới trước khi dùng. ':'TPS hoàn tất. Kiểm tra bằng mắt trước khi chuyển bước sau.',results.review)}catch(e){status(e.message,true)}finally{controls(false)}};
+$('json').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({style:$('style').value,product:$('product').value,source:src,target:tgt,old_points:data.old_points,arms:data.arms,kind:data.kind,old_kind:data.old_kind,sha:data.sha,source_size:[simg.width,simg.height],person_size:[pimg.width,pimg.height],metrics:results?.metrics,review:results?.review},null,2)],{type:'application/json'}));a.download='cutout_geometry.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+for(const el of document.querySelectorAll('nav input,nav select'))el.onchange=()=>{data=null;clearResult();controls(false);for(let k of ['source','targetCanvas'])$(k).width=$(k).width;status('Ảnh hoặc tùy chọn đã thay đổi. Bấm Phân tích lại.')};
+</script></body></html>
