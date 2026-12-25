@@ -1,4 +1,4 @@
-"""Single inference path for the original file bytes, CLI and FastAPI."""
+"""FITQKM: shared YOLO model loader and legacy image-processing helpers."""
 from pathlib import Path
 from scipy.ndimage import gaussian_filter1d, distance_transform_edt
 import hashlib
