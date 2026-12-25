@@ -1,0 +1,158 @@
+{
+  "before": {
+    "tag": "old_female_biased_baseline",
+    "weights": "D:\\ThuAo\\upper_runs\\train_upper\\weights\\best.pt",
+    "sha256": "fa8e3de29c8323059f874bafd4fab42b60858cc2955d865eb46c1184f3125e1b",
+    "test_count": 55,
+    "single_mask_ok": 54,
+    "failures": 1,
+    "strict_mean_iou": 0.91428,
+    "strict_median_iou": 0.95862,
+    "strict_min_iou": 0.0,
+    "strict_mean_dice": 0.94507,
+    "strict_mean_precision": 0.91987,
+    "strict_mean_recall": 0.97561,
+    "strict_mean_boundary_f1": 0.59721,
+    "top1_mean_iou": 0.9309,
+    "top1_mean_boundary_f1": 0.60661,
+    "median_latency_ms": 14.97,
+    "p95_latency_ms": 19.4,
+    "peak_vram_mb": 84.5,
+    "by_category": {
+      "Denim": {
+        "count": 6,
+        "failures": 0,
+        "mean_iou": 0.963,
+        "mean_bf1": 0.6558,
+        "min_iou": 0.9372
+      },
+      "Jackets_Vests": {
+        "count": 3,
+        "failures": 0,
+        "mean_iou": 0.9729,
+        "mean_bf1": 0.792,
+        "min_iou": 0.9713
+      },
+      "Pants": {
+        "count": 8,
+        "failures": 0,
+        "mean_iou": 0.9555,
+        "mean_bf1": 0.6779,
+        "min_iou": 0.8729
+      },
+      "Shirts_Polos": {
+        "count": 7,
+        "failures": 0,
+        "mean_iou": 0.9574,
+        "mean_bf1": 0.573,
+        "min_iou": 0.9479
+      },
+      "Shorts": {
+        "count": 5,
+        "failures": 1,
+        "mean_iou": 0.7539,
+        "mean_bf1": 0.439,
+        "min_iou": 0.0
+      },
+      "Sweaters": {
+        "count": 5,
+        "failures": 0,
+        "mean_iou": 0.9627,
+        "mean_bf1": 0.6574,
+        "min_iou": 0.9572
+      },
+      "Sweatshirts_Hoodies": {
+        "count": 4,
+        "failures": 0,
+        "mean_iou": 0.9682,
+        "mean_bf1": 0.7673,
+        "min_iou": 0.9504
+      },
+      "Tees_Tanks": {
+        "count": 17,
+        "failures": 0,
+        "mean_iou": 0.8698,
+        "mean_bf1": 0.5029,
+        "min_iou": 0.6339
+      }
+    }
+  },
+  "after": {
+    "tag": "new_male_strict_pose_scratch",
+    "weights": "D:\\ThuAo\\upper_runs\\train_upper_male_strictaug\\weights\\best.pt",
+    "sha256": "dde1b264d25508357bbbc9a6581604e214c38a258f79518b660924fbf75b8761",
+    "test_count": 55,
+    "single_mask_ok": 55,
+    "failures": 0,
+    "strict_mean_iou": 0.97053,
+    "strict_median_iou": 0.97205,
+    "strict_min_iou": 0.93297,
+    "strict_mean_dice": 0.98502,
+    "strict_mean_precision": 0.97341,
+    "strict_mean_recall": 0.997,
+    "strict_mean_boundary_f1": 0.77316,
+    "top1_mean_iou": 0.97053,
+    "top1_mean_boundary_f1": 0.77316,
+    "median_latency_ms": 14.12,
+    "p95_latency_ms": 18.34,
+    "peak_vram_mb": 83.2,
+    "by_category": {
+      "Denim": {
+        "count": 6,
+        "failures": 0,
+        "mean_iou": 0.9745,
+        "mean_bf1": 0.8126,
+        "min_iou": 0.9616
+      },
+      "Jackets_Vests": {
+        "count": 3,
+        "failures": 0,
+        "mean_iou": 0.9704,
+        "mean_bf1": 0.7608,
+        "min_iou": 0.9633
+      },
+      "Pants": {
+        "count": 8,
+        "failures": 0,
+        "mean_iou": 0.9744,
+        "mean_bf1": 0.7894,
+        "min_iou": 0.9648
+      },
+      "Shirts_Polos": {
+        "count": 7,
+        "failures": 0,
+        "mean_iou": 0.9709,
+        "mean_bf1": 0.7459,
+        "min_iou": 0.9624
+      },
+      "Shorts": {
+        "count": 5,
+        "failures": 0,
+        "mean_iou": 0.9705,
+        "mean_bf1": 0.7798,
+        "min_iou": 0.962
+      },
+      "Sweaters": {
+        "count": 5,
+        "failures": 0,
+        "mean_iou": 0.9719,
+        "mean_bf1": 0.7951,
+        "min_iou": 0.9631
+      },
+      "Sweatshirts_Hoodies": {
+        "count": 4,
+        "failures": 0,
+        "mean_iou": 0.9644,
+        "mean_bf1": 0.7912,
+        "min_iou": 0.933
+      },
+      "Tees_Tanks": {
+        "count": 17,
+        "failures": 0,
+        "mean_iou": 0.9683,
+        "mean_bf1": 0.7524,
+        "min_iou": 0.9392
+      }
+    }
+  }
+}

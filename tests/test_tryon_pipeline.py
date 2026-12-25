@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 from core.garment_analysis import analyze_garment, detect_landmarks_contour_only
 from core.human_analysis import validate_person_input, compute_body_anchors, HumanAnalysis, InputValidationResult
-from core.warping import CoordTransform, WARP_METHODS, warp_garment
+from core.warping import CoordTransform, WARP_METHODS, warp_garment, build_smart_agnostic_mask
 from core.occlusion import build_intermediate_masks
 from core.inpainting import INPAINT_METHODS, restore_exposed_regions
 from core.compositing import COMPOSITE_METHODS, composite_tryon
@@ -120,6 +120,18 @@ class Stage3To9Tests(unittest.TestCase):
         v_cross = validate_person_input(dict(human.pose, keypoints=kps_cross), rgb.shape)
         self.assertFalse(v_cross.is_valid)
 
+        # Severe shoulder tilt / body lean rejected
+        kps_tilt = {k: dict(v) for k, v in human.pose['keypoints'].items()}
+        kps_tilt['left_shoulder']['y'] += 30.0
+        v_tilt = validate_person_input(dict(human.pose, keypoints=kps_tilt), rgb.shape)
+        self.assertFalse(v_tilt.is_valid)
+
+        # Hand tucked on hip triggers warning (not 'ok')
+        kps_pocket = {k: dict(v) for k, v in human.pose['keypoints'].items()}
+        kps_pocket['left_wrist']['x'] = kps_pocket['left_hip']['x'] - 2.0
+        v_pocket = validate_person_input(dict(human.pose, keypoints=kps_pocket), rgb.shape)
+        self.assertEqual(v_pocket.severity, 'warning')
+
     def test_stage5_coord_transform_invertibility_and_all_warps(self):
         ct = CoordTransform((20, 30, 220, 310))
         pts = np.array([[45.5, 80.2], [180.0, 290.5]])
@@ -172,6 +184,22 @@ class Stage3To9Tests(unittest.TestCase):
             self.assertGreaterEqual(fit['visual_fit_score'], 0.0)
             self.assertLessEqual(fit['visual_fit_score'], 100.0)
             self.assertIn('KHÔNG khẳng định size vật lý', fit['disclaimer'])
+
+    def test_stage5_smart_agnostic_mask_replace_vs_layer(self):
+        p_rgb, p_mask = _make_synth_garment(sleeveless=False)
+        p_an = analyze_garment(p_rgb, p_mask, category_hint='03_So_mi_tay_dai')
+        h_rgb, human = _make_mock_human()
+        h, w = h_rgb.shape[:2]
+
+        ag_rep = build_smart_agnostic_mask(human, p_an, wear_mode='replace')
+        self.assertTrue(ag_rep['agnostic_mask'].any())
+        self.assertFalse((ag_rep['agnostic_mask'] & ag_rep['protected_region_mask']).any())
+        x0, y0, x1, y1 = ag_rep['upper_roi']
+        self.assertTrue(0 <= x0 < x1 <= w and 0 <= y0 < y1 <= h)
+
+        ag_lay = build_smart_agnostic_mask(human, p_an, wear_mode='layer')
+        self.assertTrue(ag_lay['inner_garment_keep_mask'].any())
+        self.assertFalse((ag_lay['agnostic_mask'] & ag_lay['inner_garment_keep_mask']).any())
 
 
 if __name__ == '__main__':

@@ -1,0 +1,30 @@
+{
+  "stage": "Stage 5/7 Hybrid Upgrade — Offline CatVTON Engine + Smart Agnostic Mask + DIP Post-Guard",
+  "date": "2026-12-26",
+  "engine": {
+    "name": "CatVTON (ICLR 2025, zhengchong/CatVTON mix-48k-1024)",
+    "license": "CC BY-NC-SA 4.0 (Non-Commercial Academic Research)",
+    "base_unet_scheduler": "booksforcharlie/stable-diffusion-inpainting",
+    "vae": "stabilityai/sd-vae-ft-mse (FP32 untiled for lossless color fidelity)",
+    "attention_weights": "D:\\ThuAo\\models\\pretrained\\catvton\\mix_48k_1024\\mix-48k-1024\\attention\\model.safetensors",
+    "local_offline_dir": "D:\\ThuAo\\models\\pretrained\\catvton",
+    "offline_only": true,
+    "quality_presets": {
+      "fast": {"width": 768, "height": 1024, "steps": 20, "guidance_scale": 2.5},
+      "high": {"width": 768, "height": 1024, "steps": 35, "guidance_scale": 2.5}
+    }
+  },
+  "fitqkm_dip_control": {
+    "person_seg": "Male YOLO26s-seg (train_upper_male_strictaug, 97.05% IoU)",
+    "person_pose": "YOLO26n-pose + strict upright frontal validator",
+    "product_seg": "ResNet18-UNet 384 Hybrid (99.24% IoU)",
+    "smart_agnostic_mask": "Pose + Garment sleeve_type + Replace/Layer V-window + Upper-Body 3:4 ROI",
+    "dip_post_guard": "Exact pixel lock on face, hair, hands, inner-shirt V-window (protected_max_abs_diff == 0)"
+  },
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 3060 (12 GB VRAM)",
+    "peak_vram_mb": 5048.4,
+    "peak_ram_mb": 1963.3,
+    "warm_median_s": 30.354
+  }
+}

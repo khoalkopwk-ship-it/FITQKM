@@ -22,6 +22,11 @@ PRODUCT_METHODS = {
     "Lab + GrabCut": "grabcut",
 }
 WEAR_MODES = {"Tự động": "auto", "Replace Mode (Thay áo)": "replace", "Layer Mode (Mặc ngoài)": "layer"}
+TRYON_ENGINES = {
+    "CatVTON AI (Nhanh ~24s)": ("catvton", "fast"),
+    "CatVTON AI (Nét cao ~40s)": ("catvton", "high"),
+    "Classic DIP (Baseline ~1.5s)": ("classic_dip", "fast"),
+}
 GARMENT_TYPES = {
     "Tự động": None, "Áo thun tay ngắn": "tshirt_short", "Áo thun tay dài": "tshirt_long",
     "Áo thun oversize": "oversize_tshirt", "Polo tay ngắn": "polo_short", "Polo tay dài": "polo_long",
@@ -142,8 +147,14 @@ class App(tk.Tk):
         self.button(bar1, "Chọn ảnh người mẫu", lambda: self.choose("person"))
         self.button(bar1, "Chọn ảnh sản phẩm", lambda: self.choose("product"))
 
-        ttk.Label(bar1, text="Chế độ:").pack(side="left", padx=(6, 2))
-        self.wear_mode_cb = ttk.Combobox(bar1, values=list(WEAR_MODES), state="readonly", width=21)
+        ttk.Label(bar1, text="Engine:").pack(side="left", padx=(6, 2))
+        self.engine_cb = ttk.Combobox(bar1, values=list(TRYON_ENGINES), state="readonly", width=25)
+        self.engine_cb.set("CatVTON AI (Nhanh ~24s)")
+        self.engine_cb.pack(side="left", padx=(0, 6))
+        self.controls.append((self.engine_cb, "readonly"))
+
+        ttk.Label(bar1, text="Chế độ:").pack(side="left", padx=(4, 2))
+        self.wear_mode_cb = ttk.Combobox(bar1, values=list(WEAR_MODES), state="readonly", width=19)
         self.wear_mode_cb.set("Tự động")
         self.wear_mode_cb.pack(side="left", padx=(0, 6))
         self.controls.append((self.wear_mode_cb, "readonly"))
@@ -354,7 +365,10 @@ class App(tk.Tk):
         if not self.paths["person"] or not self.paths["product"]:
             self.status.set("Cần chọn đủ cả ảnh người mẫu và ảnh sản phẩm.")
             return
+        eng_name, cat_q = TRYON_ENGINES[self.engine_cb.get()]
         cfg = TryOnConfig(
+            tryon_engine=eng_name,
+            catvton_quality=cat_q,
             product_method=PRODUCT_METHODS[self.product_method.get()],
             product_weights=self.product_weights,
             wear_mode=WEAR_MODES[self.wear_mode_cb.get()],
@@ -436,10 +450,11 @@ class App(tk.Tk):
                 fit = result.visual_fit
                 t_tot = result.timing_s["total"]
                 mode_lbl = result.meta["wear_mode"].upper()
+                eng_lbl = result.meta.get("tryon_engine", "classic_dip").upper()
                 g_type = result.garment_info["garment_type"]
                 warn_txt = (" | Cảnh báo: " + "; ".join(result.meta["warnings"][:2])) if result.meta["warnings"] else ""
                 self.info["tryon"].set(
-                    f"Chế độ: {mode_lbl} | Loại áo: {g_type} | Thời gian: {t_tot:.2f}s | RAM: {result.meta['ram_mb']} MB | VRAM: {result.meta['vram_mb']} MB{warn_txt}"
+                    f"Engine: {eng_lbl} | Chế độ: {mode_lbl} | Loại áo: {g_type} | Thời gian: {t_tot:.2f}s | RAM: {result.meta['ram_mb']} MB | VRAM: {result.meta['vram_mb']} MB{warn_txt}"
                 )
                 self.fit_var.set(
                     f"Đánh giá phù hợp trực quan: {fit['visual_fit_score']}/100 ({fit['verdict']}). "
@@ -503,6 +518,8 @@ def main():
     p.add_argument("--product-weights", type=Path)
     p.add_argument("--product-gt", type=Path)
     p.add_argument("--wear-mode", choices=["auto", "replace", "layer"], default="auto")
+    p.add_argument("--engine", choices=["auto", "catvton", "classic_dip"], default="auto")
+    p.add_argument("--quality", choices=["fast", "high"], default="fast")
     p.add_argument("--warp", choices=list(WARP_METHODS), default="piecewise_affine")
     p.add_argument("--inpaint", choices=list(INPAINT_METHODS), default="skin_aware_hybrid")
     p.add_argument("--composite", choices=list(COMPOSITE_METHODS), default="edge_aware")
@@ -514,6 +531,8 @@ def main():
             p.error("--tryon cần cả --person và --product")
         ctrl = TryOnController()
         cfg = TryOnConfig(
+            tryon_engine=a.engine,
+            catvton_quality=a.quality,
             product_method=a.product_method,
             product_weights=a.product_weights,
             wear_mode=a.wear_mode,

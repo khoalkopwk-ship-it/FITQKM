@@ -1,0 +1,19 @@
+{
+  "scenarios": 6,
+  "classic_dip": {
+    "cold_s": 8.6389,
+    "warm_median_s": 1.595,
+    "warm_p95_s": 2.828,
+    "protected_max_abs_diff": 0,
+    "peak_ram_mb": 1975.5
+  },
+  "catvton_fast_roi": {
+    "cold_s": 35.5838,
+    "warm_median_s": 30.354,
+    "warm_p95_s": 30.773,
+    "protected_max_abs_diff": 0,
+    "median_delta_e_ab": 6.65,
+    "peak_ram_mb": 1963.3,
+    "peak_vram_mb": 5048.4
+  }
+}

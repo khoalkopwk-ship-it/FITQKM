@@ -1,0 +1,90 @@
+{
+  "dataset_path": "D:\\ThuAo\\datasets\\upper_male_data",
+  "real_test_male_path": "D:\\ThuAo\\datasets\\real_test_male",
+  "source": "huanngzh/DeepFashion-MultiModal-Parts2Whole (MEN subset)",
+  "license": "DeepFashion Non-Commercial Academic Research",
+  "thresholds": {
+    "people": 1,
+    "min_req_conf": 0.42,
+    "has_bag": 0,
+    "top_clear": 1,
+    "nose_y_min": 0.06,
+    "nose_y_max": 0.35,
+    "max_hip_y_max": 0.88,
+    "sh_tilt_max_deg": 5.5,
+    "hip_tilt_max_deg": 7.0,
+    "spine_lean_max_deg": 5.0,
+    "nose_yaw_max": 0.11,
+    "sh_torso_ratio_min": 0.5,
+    "face_sym_max": 0.18,
+    "min_elbow_deg": 158.0,
+    "min_wrist_hip_gap": 0.25,
+    "max_arm_out_deg": 20.0,
+    "upper_area_min": 0.03,
+    "upper_area_max": 0.5,
+    "border_px_max": 0,
+    "largest_cc_ratio_min": 0.96,
+    "poly_iou_min": 0.97
+  },
+  "funnel": {
+    "0_raw_men_candidates": 1491,
+    "drop_arm_pose_or_gap": 195,
+    "drop_head_clipped_top": 33,
+    "drop_body_tilt_or_lean": 391,
+    "drop_people_or_kp_conf": 98,
+    "drop_head_or_body_turn": 246,
+    "drop_bag_occlusion": 36,
+    "drop_poly_iou": 6,
+    "drop_framing": 2,
+    "drop_mask_quality": 4,
+    "1_passed_strict_pose_and_mask": 480,
+    "drop_near_duplicate_dhash5": 110,
+    "2_after_dedup_final": 370
+  },
+  "split_counts": {
+    "val": 49,
+    "test": 55,
+    "train": 266
+  },
+  "split_unique_pids": {
+    "val": 41,
+    "test": 41,
+    "train": 207
+  },
+  "split_categories": {
+    "val": {
+      "Denim": 2,
+      "Jackets_Vests": 3,
+      "Pants": 10,
+      "Shirts_Polos": 4,
+      "Shorts": 5,
+      "Sweaters": 3,
+      "Sweatshirts_Hoodies": 4,
+      "Tees_Tanks": 18
+    },
+    "test": {
+      "Denim": 6,
+      "Jackets_Vests": 3,
+      "Pants": 8,
+      "Shirts_Polos": 7,
+      "Shorts": 5,
+      "Sweaters": 5,
+      "Sweatshirts_Hoodies": 4,
+      "Tees_Tanks": 17
+    },
+    "train": {
+      "Denim": 13,
+      "Jackets_Vests": 16,
+      "Pants": 36,
+      "Shirts_Polos": 26,
+      "Shorts": 39,
+      "Suiting": 2,
+      "Sweaters": 16,
+      "Sweatshirts_Hoodies": 28,
+      "Tees_Tanks": 90
+    }
+  },
+  "mean_poly_iou": 0.99273,
+  "min_poly_iou": 0.97717,
+  "real_test_male_count": 24
+}

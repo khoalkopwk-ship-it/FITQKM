@@ -1,0 +1,6 @@
+path: D:/ThuAo/datasets/upper_male_data
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: upper

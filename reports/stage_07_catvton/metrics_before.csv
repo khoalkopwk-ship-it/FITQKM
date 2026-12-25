@@ -1,0 +1,7 @@
+scenario,person,product,wear_mode,engine,seconds,protected_max_abs_diff,garment_delta_e_ab,visual_fit_score,ram_mb,vram_mb
+1. T-shirt Replace,MEN-Tees_Tanks-id_00006208-05_4_full.jpg,tshirt_011.jpg,replace,classic_dip,8.6389,0,0.0,91.5,1490.8,199.0
+2. Polo Replace,MEN-Denim-id_00000089-02_7_additional.jpg,polo_010.jpg,replace,classic_dip,3.0021,0,0.0,95.9,1975.5,5048.4
+3. Long Shirt Replace,MEN-Shorts-id_00003537-02_1_front.jpg,shirt_long_013.jpg,replace,classic_dip,1.3745,0,0.0,94.8,1954.0,5048.4
+4. Sweater Replace,MEN-Pants-id_00006535-01_1_front.jpg,sweater_002.jpg,replace,classic_dip,2.1313,0,0.0,89.5,1962.8,5048.4
+5. Hoodie Replace,MEN-Shirts_Polos-id_00001866-06_4_full.jpg,hoodie_003.jpg,replace,classic_dip,1.595,0,0.0,84.8,1959.9,5048.4
+6. Blazer Layer Mode,MEN-Sweaters-id_00003216-05_7_additional.jpg,blazer_006.jpg,layer,classic_dip,1.5941,0,0.0,92.9,1968.7,5048.4

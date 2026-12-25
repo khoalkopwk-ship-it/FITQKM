@@ -9,12 +9,29 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
-WEIGHTS = ROOT / 'upper_runs/train_upper/weights/best.pt'
+MALE_WEIGHTS = ROOT / 'upper_runs/train_upper_male_strictaug/weights/best.pt'
+LEGACY_WEIGHTS = ROOT / 'upper_runs/train_upper/weights/best.pt'
+
+
+def resolve_upper_weights():
+    """Prefer the retrained male strict-pose checkpoint; keep legacy baseline as fallback."""
+    for candidate in (
+        MALE_WEIGHTS,
+        ROOT / 'upper_runs/train_upper_male/weights/best.pt',
+        LEGACY_WEIGHTS,
+    ):
+        if candidate.is_file():
+            return candidate
+    return MALE_WEIGHTS
+
+
+WEIGHTS = resolve_upper_weights()
 
 
 class Upper:
-    def __init__(self):
+    def __init__(self, weights_path=None):
         self.size, self.conf = 512, .35
+        self.weights_path = Path(weights_path) if weights_path else None
         self.net = None
         self.lock = threading.RLock()
 
@@ -22,14 +39,16 @@ class Upper:
         with self.lock:
             if self.net is not None:
                 return
-            if not WEIGHTS.is_file():
-                raise ValueError('Thiếu upper_runs/train_upper/weights/best.pt')
+            wpath = self.weights_path or resolve_upper_weights()
+            if not wpath.is_file():
+                raise ValueError(f'Thiếu checkpoint segmentation: {wpath}')
             import torch
             from ultralytics import YOLO
             self.device = 0 if torch.cuda.is_available() else 'cpu'
             self.label = torch.cuda.get_device_name(0) if self.device == 0 else 'CPU'
-            self.sha = hashlib.sha256(WEIGHTS.read_bytes()).hexdigest()
-            net = YOLO(str(WEIGHTS))
+            self.weights_path = wpath
+            self.sha = hashlib.sha256(wpath.read_bytes()).hexdigest()
+            net = YOLO(str(wpath))
             if net.task != 'segment' or net.names != {0: 'upper'}:
                 raise ValueError('Cần checkpoint segmentation một lớp upper.')
             self.net = net
@@ -225,6 +244,8 @@ def inspect_person(raw, radius=0):
         "confidence": float(confidence),
 
         "device": upper.label,
+
+        "weights": str(upper.weights_path) if upper.weights_path else str(WEIGHTS),
 
         "sha256": upper.sha,
 

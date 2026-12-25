@@ -1,0 +1,7 @@
+scenario,person,product,wear_mode,engine,seconds,catvton_only_s,protected_max_abs_diff,garment_delta_e_ab,visual_fit_score,ram_mb,vram_mb
+1. T-shirt Replace,MEN-Tees_Tanks-id_00006208-05_4_full.jpg,tshirt_011.jpg,replace,catvton_fast_roi,35.5838,33.5124,0,1.85,91.9,1932.3,5048.4
+2. Polo Replace,MEN-Denim-id_00000089-02_7_additional.jpg,polo_010.jpg,replace,catvton_fast_roi,30.7806,28.2957,0,6.33,96.3,1961.6,5048.4
+3. Long Shirt Replace,MEN-Shorts-id_00003537-02_1_front.jpg,shirt_long_013.jpg,replace,catvton_fast_roi,29.9553,28.9894,0,5.69,95.9,1952.4,5048.4
+4. Sweater Replace,MEN-Pants-id_00006535-01_1_front.jpg,sweater_002.jpg,replace,catvton_fast_roi,30.744,29.1645,0,11.11,90.7,1952.4,5048.4
+5. Hoodie Replace,MEN-Shirts_Polos-id_00001866-06_4_full.jpg,hoodie_003.jpg,replace,catvton_fast_roi,29.9434,28.976,0,6.97,86.0,1963.3,5048.4
+6. Blazer Layer Mode,MEN-Sweaters-id_00003216-05_7_additional.jpg,blazer_006.jpg,layer,catvton_fast_roi,30.3539,29.0927,0,15.46,93.7,1954.9,5048.4

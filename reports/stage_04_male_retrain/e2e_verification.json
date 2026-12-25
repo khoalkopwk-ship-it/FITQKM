@@ -1,0 +1,66 @@
+{
+  "active_weights": "D:\\ThuAo\\upper_runs\\train_upper_male_strictaug\\weights\\best.pt",
+  "validator_24_male": {
+    "ok": 24,
+    "warning": 0,
+    "rejected": 0
+  },
+  "scenarios": [
+    {
+      "scenario": "T-shirt Replace",
+      "person": "MEN-Tees_Tanks-id_00006208-05_4_full.jpg",
+      "product": "tshirt_011.jpg",
+      "wear_mode": "replace",
+      "validation": "ok",
+      "seg_conf": 0.9725,
+      "fit_score": 91.5,
+      "protected_max_diff": 0,
+      "inpainted_px": 13341,
+      "seconds": 4.468,
+      "ram_mb": 1478.8,
+      "vram_mb": 156.7
+    },
+    {
+      "scenario": "Long Shirt Replace",
+      "person": "MEN-Shorts-id_00003537-02_1_front.jpg",
+      "product": "shirt_long_013.jpg",
+      "wear_mode": "replace",
+      "validation": "ok",
+      "seg_conf": 0.978,
+      "fit_score": 94.8,
+      "protected_max_diff": 0,
+      "inpainted_px": 10792,
+      "seconds": 1.198,
+      "ram_mb": 1499.5,
+      "vram_mb": 156.7
+    },
+    {
+      "scenario": "Hoodie Replace",
+      "person": "MEN-Shirts_Polos-id_00001866-06_4_full.jpg",
+      "product": "hoodie_003.jpg",
+      "wear_mode": "replace",
+      "validation": "ok",
+      "seg_conf": 0.9815,
+      "fit_score": 84.8,
+      "protected_max_diff": 0,
+      "inpainted_px": 6354,
+      "seconds": 1.392,
+      "ram_mb": 1501.9,
+      "vram_mb": 156.7
+    },
+    {
+      "scenario": "Blazer Layer Mode",
+      "person": "MEN-Sweaters-id_00003216-05_7_additional.jpg",
+      "product": "blazer_006.jpg",
+      "wear_mode": "layer",
+      "validation": "ok",
+      "seg_conf": 0.9809,
+      "fit_score": 92.9,
+      "protected_max_diff": 0,
+      "inpainted_px": 0,
+      "seconds": 1.432,
+      "ram_mb": 1505.9,
+      "vram_mb": 156.7
+    }
+  ]
+}

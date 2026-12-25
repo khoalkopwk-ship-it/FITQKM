@@ -1,0 +1,1 @@
+id,category,pid,has_outer,n_det,status,conf,iou,dice,precision,recall,boundary_f1,top1_iou,top1_bf1,latency_ms

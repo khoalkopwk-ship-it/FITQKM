@@ -5,4 +5,7 @@ __pycache__/
 
 # Backup weights & archives exceeding GitHub 100MB file size limit
 upper_runs/train_upper_backup/weights/*.pt
+upper_runs/train_upper_male/weights/*.pt
 FITQKM_Stage2C_Input.zip.zip
+models/pretrained/
+datasets/deepfashion_men_raw/

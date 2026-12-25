@@ -1,0 +1,50 @@
+{
+  "stage": "Stage 4 — Male-Only Strict-Pose Person Segmentation Retraining (Direction B)",
+  "date": "2026-12-25",
+  "dataset": {
+    "path": "D:\\ThuAo\\datasets\\upper_male_data",
+    "source": "huanngzh/DeepFashion-MultiModal-Parts2Whole (MEN subset, selective HTTP Range fetch)",
+    "license": "DeepFashion Non-Commercial Academic Research",
+    "raw_men_candidates": 1491,
+    "after_strict_pose_and_mask_filter": 480,
+    "after_sha256_and_dhash5_dedup": 370,
+    "splits": {
+      "train": 266,
+      "val": 49,
+      "test": 55
+    },
+    "unique_pids": {
+      "train": 207,
+      "val": 41,
+      "test": 41,
+      "cross_split_overlap": 0
+    },
+    "mean_polygon_iou": 0.99273,
+    "real_test_male_count": 24
+  },
+  "training": {
+    "script": "D:\\ThuAo\\upper_train.py",
+    "base_weights": "D:\\ThuAo\\yolo26s-seg.pt",
+    "run_name": "train_upper_male_strictaug",
+    "output_weights": "D:\\ThuAo\\upper_runs\\train_upper_male_strictaug\\weights\\best.pt",
+    "output_sha256": "dde1b264d25508357bbbc9a6581604e214c38a258f79518b660924fbf75b8761",
+    "imgsz": 512,
+    "batch": 12,
+    "epochs": 80,
+    "fliplr": 0.5,
+    "degrees": 2.0,
+    "scale": 0.15,
+    "translate": 0.05,
+    "mosaic": 0.0,
+    "mixup": 0.0,
+    "amp": true,
+    "gpu": "NVIDIA GeForce RTX 3060 (12 GB VRAM)",
+    "train_seconds": 625.67
+  },
+  "baseline_preserved": {
+    "legacy_dataset": "D:\\ThuAo\\upper_data",
+    "legacy_real_test": "D:\\ThuAo\\real_test",
+    "legacy_weights": "D:\\ThuAo\\upper_runs\\train_upper\\weights\\best.pt",
+    "legacy_sha256": "fa8e3de29c8323059f874bafd4fab42b60858cc2955d865eb46c1184f3125e1b"
+  }
+}

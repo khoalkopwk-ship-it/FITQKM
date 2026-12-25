@@ -1,0 +1,220 @@
+{
+  "case_davies_black_logo": {
+    "person": "MEN-Shirts_Polos-id_00001866-06_4_full.jpg",
+    "product": "media_1798223846301_0d8b67c1.jpg",
+    "prod_seg_method": "Hybrid Fallback (Lab + GrabCut)",
+    "prod_seg_quality": 1.0,
+    "prod_seg_warnings": [
+      "Đã kích hoạt dự phòng Hybrid (Hybrid Fallback (Lab + GrabCut)) do dấu hiệu bất thường ở U-Net."
+    ],
+    "prod_unet_quality": null,
+    "garment_type": "tshirt_short",
+    "sleeve_type": "short",
+    "neckline_type": "crew",
+    "wear_mode": "replace",
+    "src_rgb_median": [
+      10.0,
+      10.0,
+      10.0
+    ],
+    "catvton_rgb_median": [
+      185.0,
+      154.0,
+      139.0
+    ],
+    "catvton_meta": {
+      "engine": "catvton_mix48k_1024",
+      "quality": "fast",
+      "resolution": "768x1024",
+      "roi": [
+        112,
+        0,
+        636,
+        699
+      ],
+      "steps": 20,
+      "guidance_scale": 2.5,
+      "seed": 42,
+      "seconds": 25.953,
+      "protected_max_abs_diff": 0,
+      "garment_delta_e_ab": 11.94,
+      "peak_vram_mb": 5048.4,
+      "offline": true
+    },
+    "dip_delta_e_ab": null
+  },
+  "case_ontop_black_graphic": {
+    "person": "MEN-Shirts_Polos-id_00001866-06_4_full.jpg",
+    "product": "media_1798223846294_db07c1b0.jpg",
+    "prod_seg_method": "Hybrid Fallback (Flood Fill)",
+    "prod_seg_quality": 1.0,
+    "prod_seg_warnings": [
+      "Đã kích hoạt dự phòng Hybrid (Hybrid Fallback (Flood Fill)) do dấu hiệu bất thường ở U-Net."
+    ],
+    "prod_unet_quality": null,
+    "garment_type": "tshirt_short",
+    "sleeve_type": "short",
+    "neckline_type": "crew",
+    "wear_mode": "replace",
+    "src_rgb_median": [
+      23.0,
+      21.0,
+      22.0
+    ],
+    "catvton_rgb_median": [
+      52.0,
+      48.0,
+      50.0
+    ],
+    "catvton_meta": {
+      "engine": "catvton_mix48k_1024",
+      "quality": "fast",
+      "resolution": "768x1024",
+      "roi": [
+        112,
+        0,
+        636,
+        699
+      ],
+      "steps": 20,
+      "guidance_scale": 2.5,
+      "seed": 42,
+      "seconds": 22.624,
+      "protected_max_abs_diff": 0,
+      "garment_delta_e_ab": 0.52,
+      "peak_vram_mb": 5048.4,
+      "offline": true
+    },
+    "dip_delta_e_ab": null
+  },
+  "case_gile_vest006": {
+    "person": "MEN-Shirts_Polos-id_00001866-06_4_full.jpg",
+    "product": "vest_006.jpg",
+    "prod_seg_method": "Product U-Net + Boundary Refinement",
+    "prod_seg_quality": 1.0,
+    "prod_seg_warnings": [],
+    "prod_unet_quality": null,
+    "garment_type": "gile",
+    "sleeve_type": "sleeveless",
+    "neckline_type": "gile_open",
+    "wear_mode": "layer",
+    "src_rgb_median": [
+      227.0,
+      214.0,
+      201.0
+    ],
+    "catvton_rgb_median": [
+      225.0,
+      200.0,
+      184.0
+    ],
+    "catvton_meta": {
+      "engine": "catvton_mix48k_1024",
+      "quality": "fast",
+      "resolution": "768x1024",
+      "roi": [
+        112,
+        0,
+        636,
+        699
+      ],
+      "steps": 20,
+      "guidance_scale": 2.5,
+      "seed": 42,
+      "seconds": 22.616,
+      "protected_max_abs_diff": 0,
+      "garment_delta_e_ab": 4.09,
+      "peak_vram_mb": 5048.4,
+      "offline": true
+    },
+    "dip_delta_e_ab": null
+  },
+  "case_plain_white_polo": {
+    "person": "MEN-Shirts_Polos-id_00001866-06_4_full.jpg",
+    "product": "polo_010.jpg",
+    "prod_seg_method": "Hybrid Fallback (Flood Fill)",
+    "prod_seg_quality": 1.0,
+    "prod_seg_warnings": [
+      "Đã kích hoạt dự phòng Hybrid (Hybrid Fallback (Flood Fill)) do dấu hiệu bất thường ở U-Net."
+    ],
+    "prod_unet_quality": null,
+    "garment_type": "polo_short",
+    "sleeve_type": "short",
+    "neckline_type": "polo",
+    "wear_mode": "replace",
+    "src_rgb_median": [
+      223.0,
+      226.0,
+      235.0
+    ],
+    "catvton_rgb_median": [
+      238.0,
+      232.0,
+      236.0
+    ],
+    "catvton_meta": {
+      "engine": "catvton_mix48k_1024",
+      "quality": "fast",
+      "resolution": "768x1024",
+      "roi": [
+        112,
+        0,
+        636,
+        699
+      ],
+      "steps": 20,
+      "guidance_scale": 2.5,
+      "seed": 42,
+      "seconds": 22.68,
+      "protected_max_abs_diff": 0,
+      "garment_delta_e_ab": 4.89,
+      "peak_vram_mb": 5048.4,
+      "offline": true
+    },
+    "dip_delta_e_ab": null
+  },
+  "case_plaid_regression": {
+    "person": "MEN-Denim-id_00000089-02_7_additional.jpg",
+    "product": "shirt_long_013.jpg",
+    "prod_seg_method": "Hybrid Fallback (Flood Fill)",
+    "prod_seg_quality": 1.0,
+    "prod_seg_warnings": [
+      "Đã kích hoạt dự phòng Hybrid (Hybrid Fallback (Flood Fill)) do dấu hiệu bất thường ở U-Net."
+    ],
+    "prod_unet_quality": null,
+    "garment_type": "shirt_long",
+    "sleeve_type": "long",
+    "neckline_type": "shirt_collar",
+    "wear_mode": "replace",
+    "src_rgb_median": [
+      117.0,
+      36.0,
+      44.0
+    ],
+    "catvton_rgb_median": [
+      144.0,
+      48.0,
+      58.0
+    ],
+    "catvton_meta": {
+      "engine": "catvton_mix48k_1024",
+      "quality": "fast",
+      "resolution": "768x1024",
+      "roi": [
+        65,
+        0,
+        599,
+        712
+      ],
+      "steps": 20,
+      "guidance_scale": 2.5,
+      "seed": 42,
+      "seconds": 22.715,
+      "protected_max_abs_diff": 0,
+      "garment_delta_e_ab": 3.62,
+      "peak_vram_mb": 5048.4,
+      "offline": true
+    },
+    "dip_delta_e_ab": null
+  }
+}

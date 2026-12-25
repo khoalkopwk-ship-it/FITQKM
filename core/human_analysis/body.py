@@ -82,8 +82,22 @@ class HumanAnalysis:
     meta: dict = field(default_factory=dict)
 
 
+def _joint_angle_deg(a, b, c):
+    """Interior angle at joint b in degrees (180° = fully straight arm)."""
+    v1 = np.array([a['x'] - b['x'], a['y'] - b['y']], dtype=np.float64)
+    v2 = np.array([c['x'] - b['x'], c['y'] - b['y']], dtype=np.float64)
+    n1, n2 = np.linalg.norm(v1), np.linalg.norm(v2)
+    if n1 < 1e-6 or n2 < 1e-6:
+        return 0.0
+    return float(np.degrees(np.arccos(np.clip(np.dot(v1, v2) / (n1 * n2), -1.0, 1.0))))
+
+
 def validate_person_input(pose_info, image_shape, kp_thresh=0.35):
-    """Validate Section III.2 person image requirements clearly before try-on."""
+    """Validate strict upright frontal male person image requirements before try-on:
+    - Exactly 1 person, facing straight forward (no tilt/lean/turn/yaw).
+    - Arms hanging naturally straight down with clear separation from torso (no hands in pockets/crossed/raised).
+    - Visible from head to at least below the hips.
+    """
     h, w = image_shape[:2]
     issues = []
     warnings = []
@@ -100,50 +114,95 @@ def validate_person_input(pose_info, image_shape, kp_thresh=0.35):
         issues.append(f"Thiếu hoặc mờ các khớp quan trọng: {', '.join(missing)}.")
         return InputValidationResult(False, 'rejected', issues, metrics)
 
-    # Note: In COCO, person's left shoulder is typically on viewer-right (higher x) for frontal pose.
+    # In COCO frontal view: viewer-left = person's right_*, viewer-right = person's left_*
     ls, rs = kps['left_shoulder'], kps['right_shoulder']
     le, re = kps['left_elbow'], kps['right_elbow']
     lw, rw = kps['left_wrist'], kps['right_wrist']
     lh, rh = kps['left_hip'], kps['right_hip']
+    nose = kps.get('nose', {'x': 0.0, 'y': 0.0, 'conf': 0.0})
+    lear = kps.get('left_ear', {'x': 0.0, 'y': 0.0, 'conf': 0.0})
+    rear = kps.get('right_ear', {'x': 0.0, 'y': 0.0, 'conf': 0.0})
 
     sh_w = float(np.hypot(ls['x'] - rs['x'], ls['y'] - rs['y']))
-    torso_h = float(0.5 * (lh['y'] + rh['y']) - 0.5 * (ls['y'] + rs['y']))
+    sh_mid = (0.5 * (ls['x'] + rs['x']), 0.5 * (ls['y'] + rs['y']))
+    hp_mid = (0.5 * (lh['x'] + rh['x']), 0.5 * (lh['y'] + rh['y']))
+    torso_h = float(hp_mid[1] - sh_mid[1])
     sh_tilt_deg = float(np.degrees(np.arctan2(abs(ls['y'] - rs['y']), max(1.0, abs(ls['x'] - rs['x'])))))
+    spine_lean_deg = float(np.degrees(np.arctan2(abs(sh_mid[0] - hp_mid[0]), max(1.0, abs(torso_h)))))
+    sh_torso_ratio = float(sh_w / max(1.0, abs(torso_h)))
+    nose_yaw = float(abs(nose['x'] - sh_mid[0]) / max(1.0, sh_w)) if nose['conf'] >= 0.25 else 0.0
+
+    face_sym = None
+    if lear['conf'] >= 0.30 and rear['conf'] >= 0.30 and (lear['x'] - rear['x']) > 8.0:
+        face_sym = float(abs(((nose['x'] - rear['x']) / (lear['x'] - rear['x'])) - 0.5))
+
     metrics.update(
         shoulder_width_px=round(sh_w, 1),
         shoulder_width_frac=round(sh_w / max(1, w), 3),
         torso_height_px=round(torso_h, 1),
         shoulder_tilt_deg=round(sh_tilt_deg, 1),
+        spine_lean_deg=round(spine_lean_deg, 1),
+        shoulder_torso_ratio=round(sh_torso_ratio, 3),
+        nose_yaw_frac=round(nose_yaw, 3),
+        face_symmetry_err=round(face_sym, 3) if face_sym is not None else None,
     )
 
     if sh_w < 0.10 * w or torso_h <= 0.12 * h:
         issues.append('Khung hình thân trên quá nhỏ hoặc sai tư thế vai–hông.')
-    if sh_tilt_deg > 20.0:
-        warnings.append(f'Vai bị nghiêng ({sh_tilt_deg:.1f}°); nên đứng thẳng chính diện.')
 
-    # Check frontal orientation (viewer-left should be right_shoulder, viewer-right left_shoulder)
+    # Strict upright posture: no leaning left/right/forward/back
+    if sh_tilt_deg > 14.0:
+        issues.append(f'Vai nghiêng mạnh ({sh_tilt_deg:.1f}°); yêu cầu đứng thẳng chính diện.')
+    elif sh_tilt_deg > 7.5:
+        warnings.append(f'Vai hơi nghiêng ({sh_tilt_deg:.1f}°); nên đứng thẳng hơn (≤ 7.5°).')
+
+    if spine_lean_deg > 12.0:
+        issues.append(f'Thân người nghiêng lệch trục ({spine_lean_deg:.1f}°); yêu cầu đứng thẳng không nghiêng.')
+    elif spine_lean_deg > 6.5:
+        warnings.append(f'Thân người hơi nghiêng ({spine_lean_deg:.1f}°); nên đứng thẳng trục.')
+
+    # Strict frontal orientation: no left/right body or head rotation
     if ls['x'] <= rs['x']:
-        warnings.append('Người mẫu có thể quay lưng hoặc xoay ngang quá nhiều.')
+        issues.append('Người mẫu đang quay lưng hoặc xoay ngang; cần ảnh chính diện.')
+    elif sh_torso_ratio < 0.44:
+        warnings.append(f'Thân người có dấu hiệu xoay nghiêng (tỷ lệ vai/thân {sh_torso_ratio:.2f} < 0.44).')
 
-    # Check arms natural hanging down (no raised arms, no crossed arms)
+    if nose['conf'] < 0.25:
+        warnings.append('Không thấy rõ vùng mặt/cổ; cần kiểm tra vị trí cổ áo.')
+    else:
+        if nose_yaw > 0.22:
+            warnings.append(f'Đầu/thân xoay lệch sang một bên (yaw={nose_yaw:.2f}); nên nhìn thẳng chính diện.')
+        elif nose_yaw > 0.14 or (face_sym is not None and face_sym > 0.24):
+            warnings.append('Mặt hơi xoay lệch khỏi chính diện; nên nhìn thẳng camera.')
+        if nose['y'] < 0.04 * h:
+            warnings.append('Phần đầu nằm sát mép trên hoặc bị cắt; nên lấy đủ từ đỉnh đầu đến dưới hông.')
+
+    # Strict natural hanging arms with clear torso separation
     if lw['conf'] >= kp_thresh and rw['conf'] >= kp_thresh:
-        if not (ls['y'] < le['y'] < lw['y']) or not (rs['y'] < re['y'] < rw['y']):
-            warnings.append('Cánh tay không buông xuôi tự nhiên (có tay giơ lên hoặc gập khuỷu).')
+        l_el_deg = _joint_angle_deg(ls, le, lw)
+        r_el_deg = _joint_angle_deg(rs, re, rw)
+        min_el_deg = min(l_el_deg, r_el_deg)
+        l_wh_gap = (lw['x'] - lh['x']) / max(1.0, sh_w)
+        r_wh_gap = (rh['x'] - rw['x']) / max(1.0, sh_w)
+        min_wh_gap = min(l_wh_gap, r_wh_gap)
+        metrics.update(
+            min_elbow_deg=round(min_el_deg, 1),
+            min_wrist_hip_gap=round(min_wh_gap, 3),
+        )
         if (ls['x'] - rs['x']) * (lw['x'] - rw['x']) <= 0:
             issues.append('Hai tay đang khoanh hoặc bắt chéo trước ngực; không hỗ trợ thử đồ.')
-        # Check hands tucked behind/in pockets near hip center
-        hip_cx = 0.5 * (lh['x'] + rh['x'])
-        if min(abs(lw['x'] - hip_cx), abs(rw['x'] - hip_cx)) < 0.28 * sh_w:
-            warnings.append('Bàn tay đặt sát thân hoặc đút túi; có thể ảnh hưởng vùng gấu áo.')
+        if not (ls['y'] < le['y'] < lw['y']) or not (rs['y'] < re['y'] < rw['y']):
+            warnings.append('Cánh tay không buông xuôi tự nhiên (có tay giơ lên hoặc gập ngược).')
+        elif min_el_deg < 145.0:
+            warnings.append(f'Khuỷu tay gập ({min_el_deg:.0f}°); cần buông tay thẳng tự nhiên.')
+        if min_wh_gap < 0.12:
+            warnings.append(f'Tay áp sát hông hoặc đút túi (khoảng hở {min_wh_gap:.2f}); cần tách tay nhẹ khỏi thân.')
     else:
         warnings.append('Không nhìn rõ hoàn toàn hai cổ tay; độ chính xác tay áo có thể giảm.')
 
-    # Head visibility
-    if kps['nose']['conf'] < 0.25:
-        warnings.append('Không thấy rõ vùng mặt/cổ; cần kiểm tra vị trí cổ áo.')
     # Hip framing
-    if max(lh['y'], rh['y']) > 0.98 * h:
-        warnings.append('Vùng hông nằm sát mép dưới ảnh; gấu áo dài có thể bị cắt.')
+    if max(lh['y'], rh['y']) > 0.94 * h:
+        warnings.append('Vùng hông nằm sát mép dưới ảnh; nên chụp rõ xuống dưới hông.')
 
     if issues:
         return InputValidationResult(False, 'rejected', issues + warnings, metrics)
