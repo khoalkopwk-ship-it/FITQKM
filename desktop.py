@@ -9,7 +9,7 @@ from tkinter import ttk, filedialog, messagebox
 from PIL import Image, ImageTk
 from processing import analyze_person, analyze_product, save_result, read_image
 
-PRODUCT_METHODS = {"Tự động":"auto", "Flood Fill":"flood", "Lab + Flood Fill":"lab", "Lab + GrabCut":"grabcut"}
+PRODUCT_METHODS = {"Tự động":"auto", "Flood Fill":"flood", "Lab + Flood Fill":"lab", "Lab + GrabCut":"grabcut", "Product U-Net (pilot)":"unet"}
 RADII = {"Tự động":0, "Chi tiết (1)":1, "Cân bằng (2)":2, "Khử nhiễu mạnh (3)":3}
 FILE_TYPES = [("Ảnh","*.jpg *.jpeg *.png *.webp *.bmp"),("Tất cả","*.*")]
 BG = "#f3f5f3"
@@ -62,6 +62,8 @@ class App(tk.Tk):
         self.jobs=queue.Queue()
         self.paths={"person":None,"product":None}
         self.mask_path=None
+        self.product_weights=None
+        self.product_gt=None
         self.results={}
         self.busy=False
         self.controls=[]
@@ -101,6 +103,8 @@ class App(tk.Tk):
             self.product_method.set("Tự động");self.product_method.pack(side="left",padx=(0,8))
             self.product_method.bind("<<ComboboxSelected>>",lambda e:self.invalidate("product"))
             self.controls.append((self.product_method,"readonly"))
+            self.button(bar,"Weights áo",self.choose_product_weights)
+            self.button(bar,"GT / bỏ GT",self.choose_product_gt)
         self.button(bar,"Phân tích",lambda:self.run(key),True)
         self.button(bar,"Lưu kết quả",lambda:self.save(key))
         info=ttk.Frame(page);info.pack(fill="x")
@@ -131,10 +135,21 @@ class App(tk.Tk):
             messagebox.showerror("Không mở được ảnh",str(e),parent=self);return
         self.paths[key]=Path(path)
         if key=="person":self.mask_path=None
+        else:self.product_gt=None
         self.invalidate(key,False)
         self.panels[key][key].show(arr)
         self.info[key].set(Path(path).name+(" | Chế độ YOLO" if key=="person" else ""))
         self.status.set("Đã nạp ảnh. Nhấn Phân tích.")
+
+    def choose_product_weights(self):
+        p=filedialog.askopenfilename(filetypes=[("PyTorch weights","*.pt")],parent=self)
+        if p:self.product_weights=Path(p);self.invalidate("product");self.status.set("Đã chọn checkpoint áo riêng.")
+
+    def choose_product_gt(self):
+        if self.product_gt is not None:self.product_gt=None;self.invalidate("product");self.status.set("Đã bỏ GT.");return
+        if not self.paths["product"]:return
+        p=filedialog.askopenfilename(filetypes=[("Mask PNG","*.png")],parent=self)
+        if p:self.product_gt=Path(p);self.invalidate("product");self.status.set("Đã chọn mask tham chiếu.")
 
     def radius_changed(self,event=None):
         self.invalidate("person")
@@ -166,12 +181,13 @@ class App(tk.Tk):
         radius=RADII[self.radius.get()]
         mask=self.mask_path
         method=PRODUCT_METHODS[self.product_method.get()]
+        weights,gt=self.product_weights,self.product_gt
         self.invalidate(key)
         self.locked(True)
         self.status.set("Đang xử lý...")
         def work():
             try:
-                result=analyze_person(path,radius,mask) if key=="person" else analyze_product(path,method)
+                result=analyze_person(path,radius,mask) if key=="person" else analyze_product(path,method,weights,gt)
                 self.jobs.put((key,result,None))
             except Exception as e:self.jobs.put((key,None,f"{type(e).__name__}: {e}"))
         threading.Thread(target=work,daemon=True).start()
@@ -192,6 +208,8 @@ class App(tk.Tk):
             line=f"{m['source']} | {m['device']} | Confidence: {conf} | {m['refinement_backend']} | Radius: {m['radius_used']} | {m['seconds']:.2f}s"
         else:
             line=f"{m['method']} | Diện tích mask: {100*m['area_fraction']:.1f}% | {m['seconds']:.2f}s. Kiểm tra viền bằng mắt."
+            if m.get("reference_metrics"):
+                q=m["reference_metrics"];line+=f" | IoU {q['iou']:.1%} | Dice {q['dice']:.1%} | BF1 {q['boundary_f1']:.1%}"
             if m.get("warnings"):line+=" | "+"; ".join(m["warnings"])
         self.info[key].set(Path(m["input"]).name+" | "+line)
         self.status.set("Hoàn tất. Có thể lưu ảnh và số liệu.")
@@ -216,12 +234,13 @@ def main():
     p.add_argument("--product",type=Path);p.add_argument("--radius",type=int,default=0,choices=range(4))
     p.add_argument("--out",type=Path)
     p.add_argument("--product-method",choices=list(PRODUCT_METHODS.values()),default="auto")
+    p.add_argument("--product-weights",type=Path);p.add_argument("--product-gt",type=Path)
     a=p.parse_args()
     if a.mask and not a.person:p.error("--mask cần --person")
     if a.person or a.product:
         for name,path in (("person",a.person),("product",a.product)):
             if path:
-                res=analyze_person(path,a.radius,a.mask) if name=="person" else analyze_product(path,a.product_method)
+                res=analyze_person(path,a.radius,a.mask) if name=="person" else analyze_product(path,a.product_method,a.product_weights,a.product_gt)
                 print(json.dumps(res.meta,ensure_ascii=False,indent=2))
                 if a.out: print(save_result(res,a.out,name))
     else:App().mainloop()

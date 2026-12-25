@@ -1,4 +1,4 @@
-"""FITQKM: shared YOLO model loader and legacy image-processing helpers."""
+"""Single inference path for the original file bytes, CLI and FastAPI."""
 from pathlib import Path
 from scipy.ndimage import gaussian_filter1d, distance_transform_edt
 import hashlib
@@ -150,3 +150,93 @@ def transfer(bgr, mask, rgba):
     gain = np.clip(1+(light[m]-np.median(light[m]))/255,.8,1.2)
     out[mask] = np.rint(np.clip(fabric*gain[:,None],0,255))
     return dict(product=src.astype('uint8')*255, result=out)
+
+
+def inspect_person(raw, radius=0):
+    """
+    Thực hiện phân đoạn và tinh chỉnh mask.
+    Hàm được gọi trực tiếp từ ứng dụng Desktop.
+    """
+
+    import time
+    from mask_refine import refine_mask
+
+    start = time.perf_counter()
+
+    # Đọc ảnh bằng hàm hiện có
+    bgr = decode(raw)
+
+    h, w = bgr.shape[:2]
+
+    # Giới hạn kích thước ảnh xử lý
+    if max(h, w) > 1000:
+
+        ratio = 1000 / max(h, w)
+
+        bgr = cv2.resize(
+            bgr,
+            (
+                max(1, round(w * ratio)),
+                max(1, round(h * ratio))
+            ),
+            interpolation=cv2.INTER_AREA
+        )
+
+    # Chuyển BGR sang RGB
+    rgb = np.ascontiguousarray(
+        bgr[:, :, ::-1]
+    )
+
+    # YOLO26s-seg
+    mask, confidence = upper.predict(bgr)
+
+    # Mask Refinement
+    refined, alpha = refine_mask(
+        bgr,
+        mask,
+        radius=None if radius == 0 else radius
+    )
+
+    # Tạo ảnh Overlay
+    overlay = rgb.copy()
+
+    overlay[refined] = (
+        0.55 * rgb[refined]
+        + 0.45 * np.array([30, 200, 90])
+    ).astype(np.uint8)
+
+    # Các ảnh kết quả trung gian
+    views = {
+        "person": rgb,
+
+        "raw": mask.astype(np.uint8) * 255,
+
+        "refined": refined.astype(np.uint8) * 255,
+
+        "alpha": alpha,
+
+        "overlay": overlay,
+
+        "cutout": np.dstack([rgb, alpha])
+    }
+
+    # Thông tin xử lý
+    meta = {
+        "confidence": float(confidence),
+
+        "device": upper.label,
+
+        "sha256": upper.sha,
+
+        "seconds": round(
+            time.perf_counter() - start, 3
+        ),
+
+        "width": rgb.shape[1],
+
+        "height": rgb.shape[0],
+
+        "radius": radius
+    }
+
+    return views, meta

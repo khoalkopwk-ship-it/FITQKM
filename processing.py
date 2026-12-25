@@ -111,12 +111,31 @@ def analyze_person(path, radius=0, mask_path=None, backend="auto"):
         "seconds":round(perf_counter()-start,4),"input":str(path),
         "mask_input":str(mask_path) if mask_path else None})
 
-def analyze_product(path, method="auto"):
-    from product_seg import segment
+def analyze_product(path, method="auto", weights=None, gt_path=None):
+    from product_seg import segment, flood, valid, iou
     start=perf_counter()
-    rgba,_=read_image(path,"RGBA")
-    images,meta=segment(rgba,method)
+    rgba,original=read_image(path,"RGBA")
+    if method=="unet" and rgba[:,:,3].min()>=128:
+        import cv2
+        from product_model import predict_product
+        rgb=np.ascontiguousarray(rgba[:,:,:3]); mask,prob,info=predict_product(rgb,weights)
+        if not valid(mask):raise ValueError("Product U-Net không tạo mask hợp lệ.")
+        alpha=np.rint(cv2.GaussianBlur(mask.astype(np.float32),(3,3),.55)*255).astype(np.uint8)
+        cut=rgba.copy();cut[:,:,3]=alpha;overlay=rgb.copy();overlay[mask]=np.rint(rgb[mask]*.65+np.array([30,190,105])*.35).astype(np.uint8)
+        diff=(rgb*.55).astype(np.uint8);meta={"method":"Product U-Net","requested_method":method,"area_fraction":float(mask.mean()),"review_required":True,"warnings":["Mô hình chuyên biệt cần được nghiệm thu trên tập kiểm thử độc lập."],**info}
+        try:
+            baseline=flood(rgb)
+            if valid(baseline):
+                diff[mask&~baseline]=[30,220,90];diff[baseline&~mask]=[230,55,55];meta["iou_vs_flood"]=iou(mask,baseline)
+        except ValueError:pass
+        images={"product":rgba,"mask":mask.astype(np.uint8)*255,"cutout":cut,"alpha":alpha,"overlay":overlay,"difference":diff}
+    else:
+        images,meta=segment(rgba,"auto" if method=="unet" else method)
+        if method=="unet":meta["requested_method"]="unet";meta["warnings"].append("Giữ alpha có sẵn, không chạy U-Net.")
     h,w=rgba.shape[:2]
+    if gt_path is not None:
+        from product_dataset import metrics
+        ref=read_mask(gt_path,original,(w,h));meta["reference_metrics"]=metrics(images["mask"]>0,ref);meta["reference_path"]=str(gt_path)
     return ImageResult(images,{**meta,"width":w,"height":h,"seconds":round(perf_counter()-start,4),"input":str(path),"note":"Mask không chứa nhãn giải phẫu; cần kiểm tra cổ, ve áo và vùng mở."})
 
 def save_result(result, directory, prefix):
