@@ -1,0 +1,80 @@
+{
+  "width": 960,
+  "height": 1440,
+  "people": 1,
+  "points": {
+    "left_shoulder": {
+      "id": 5,
+      "x": 658.8446655273438,
+      "y": 478.6036682128906,
+      "confidence": 0.9993195533752441,
+      "ok": true
+    },
+    "right_shoulder": {
+      "id": 6,
+      "x": 266.2519836425781,
+      "y": 495.8788146972656,
+      "confidence": 0.9997783303260803,
+      "ok": true
+    },
+    "left_elbow": {
+      "id": 7,
+      "x": 727.336181640625,
+      "y": 817.3372802734375,
+      "confidence": 0.9848403334617615,
+      "ok": true
+    },
+    "right_elbow": {
+      "id": 8,
+      "x": 203.13787841796875,
+      "y": 815.2130126953125,
+      "confidence": 0.9919804334640503,
+      "ok": true
+    },
+    "left_wrist": {
+      "id": 9,
+      "x": 779.088134765625,
+      "y": 1108.197998046875,
+      "confidence": 0.9805620312690735,
+      "ok": true
+    },
+    "right_wrist": {
+      "id": 10,
+      "x": 123.93778991699219,
+      "y": 1078.5819091796875,
+      "confidence": 0.9889726042747498,
+      "ok": true
+    },
+    "left_hip": {
+      "id": 11,
+      "x": 562.40576171875,
+      "y": 1092.7308349609375,
+      "confidence": 0.9981472492218018,
+      "ok": true
+    },
+    "right_hip": {
+      "id": 12,
+      "x": 318.4638366699219,
+      "y": 1089.6248779296875,
+      "confidence": 0.9988062381744385,
+      "ok": true
+    }
+  },
+  "lengths_px": {
+    "shoulders": 392.97259521484375,
+    "left_upper_arm": 345.58868408203125,
+    "left_forearm": 295.42889404296875,
+    "left_arm": 641.017578125,
+    "right_upper_arm": 325.511474609375,
+    "right_forearm": 275.0196838378906,
+    "right_arm": 600.5311584472656
+  },
+  "issues": [],
+  "person_confidence": 0.9203205704689026,
+  "mask_source": "mask_refine.py / radius 2",
+  "image": "01_oversize-hong_ryVx7NgAzys.jpg",
+  "model": "yolo26n-pose.pt",
+  "min_kpt": 0.5,
+  "imgsz": 640,
+  "status": "OK"
+}

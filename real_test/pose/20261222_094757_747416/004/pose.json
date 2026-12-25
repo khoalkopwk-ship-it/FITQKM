@@ -1,0 +1,16 @@
+{
+  "width": 960,
+  "height": 1440,
+  "people": 2,
+  "points": {},
+  "lengths_px": {},
+  "issues": [
+    "Phát hiện 2 người, cần đúng một người"
+  ],
+  "mask_source": "mask_refine.py / radius auto",
+  "image": "01_ao-thun-trang_UzccOMYmrog.jpg",
+  "model": "yolo26n-pose.pt",
+  "min_kpt": 0.5,
+  "imgsz": 1280,
+  "status": "REVIEW"
+}

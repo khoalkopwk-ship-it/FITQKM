@@ -1,0 +1,80 @@
+{
+  "width": 960,
+  "height": 1440,
+  "people": 1,
+  "points": {
+    "left_shoulder": {
+      "id": 5,
+      "x": 601.4418334960938,
+      "y": 794.888427734375,
+      "confidence": 0.9863954782485962,
+      "ok": true
+    },
+    "right_shoulder": {
+      "id": 6,
+      "x": 300.65899658203125,
+      "y": 766.8287353515625,
+      "confidence": 0.9988454580307007,
+      "ok": true
+    },
+    "left_elbow": {
+      "id": 7,
+      "x": 674.8836059570312,
+      "y": 1040.4471435546875,
+      "confidence": 0.8446827530860901,
+      "ok": true
+    },
+    "right_elbow": {
+      "id": 8,
+      "x": 235.83670043945312,
+      "y": 1055.7950439453125,
+      "confidence": 0.9899646639823914,
+      "ok": true
+    },
+    "left_wrist": {
+      "id": 9,
+      "x": 659.730712890625,
+      "y": 1133.7562255859375,
+      "confidence": 0.8752543330192566,
+      "ok": true
+    },
+    "right_wrist": {
+      "id": 10,
+      "x": 237.592041015625,
+      "y": 1262.95263671875,
+      "confidence": 0.9602701663970947,
+      "ok": true
+    },
+    "left_hip": {
+      "id": 11,
+      "x": 564.3005981445312,
+      "y": 1275.8243408203125,
+      "confidence": 0.9693966507911682,
+      "ok": true
+    },
+    "right_hip": {
+      "id": 12,
+      "x": 373.82470703125,
+      "y": 1271.8436279296875,
+      "confidence": 0.9781243801116943,
+      "ok": true
+    }
+  },
+  "lengths_px": {
+    "shoulders": 302.0888366699219,
+    "left_upper_arm": 256.3060302734375,
+    "left_forearm": 94.53144836425781,
+    "left_arm": 350.8374786376953,
+    "right_upper_arm": 296.147705078125,
+    "right_forearm": 207.1650390625,
+    "right_arm": 503.312744140625
+  },
+  "issues": [],
+  "person_confidence": 0.82344651222229,
+  "mask_source": "mask_refine.py / radius auto",
+  "image": "03_oversize-trang_rEOtqbiU9lw.jpg",
+  "model": "yolo26n-pose.pt",
+  "min_kpt": 0.5,
+  "imgsz": 1280,
+  "status": "OK"
+}

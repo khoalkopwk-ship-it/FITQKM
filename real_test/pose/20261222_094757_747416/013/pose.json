@@ -1,0 +1,80 @@
+{
+  "width": 960,
+  "height": 1440,
+  "people": 1,
+  "points": {
+    "left_shoulder": {
+      "id": 5,
+      "x": 530.7985229492188,
+      "y": 446.89642333984375,
+      "confidence": 0.9995673298835754,
+      "ok": true
+    },
+    "right_shoulder": {
+      "id": 6,
+      "x": 336.6065979003906,
+      "y": 454.97216796875,
+      "confidence": 0.9990841150283813,
+      "ok": true
+    },
+    "left_elbow": {
+      "id": 7,
+      "x": 565.6574096679688,
+      "y": 630.452880859375,
+      "confidence": 0.9979069232940674,
+      "ok": true
+    },
+    "right_elbow": {
+      "id": 8,
+      "x": 314.13909912109375,
+      "y": 637.313232421875,
+      "confidence": 0.9897955060005188,
+      "ok": true
+    },
+    "left_wrist": {
+      "id": 9,
+      "x": 572.9776611328125,
+      "y": 776.7988891601562,
+      "confidence": 0.9960259199142456,
+      "ok": true
+    },
+    "right_wrist": {
+      "id": 10,
+      "x": 297.6657409667969,
+      "y": 775.5523681640625,
+      "confidence": 0.9832805395126343,
+      "ok": true
+    },
+    "left_hip": {
+      "id": 11,
+      "x": 494.9480895996094,
+      "y": 751.0768432617188,
+      "confidence": 0.9996240139007568,
+      "ok": true
+    },
+    "right_hip": {
+      "id": 12,
+      "x": 368.1318054199219,
+      "y": 754.88916015625,
+      "confidence": 0.9991292357444763,
+      "ok": true
+    }
+  },
+  "lengths_px": {
+    "shoulders": 194.35977172851562,
+    "left_upper_arm": 186.83712768554688,
+    "left_forearm": 146.5289764404297,
+    "left_arm": 333.36610412597656,
+    "right_upper_arm": 183.7200469970703,
+    "right_forearm": 139.2172088623047,
+    "right_arm": 322.937255859375
+  },
+  "issues": [],
+  "person_confidence": 0.8042577505111694,
+  "mask_source": "mask_refine.py / radius auto",
+  "image": "02_oversize-xam_xsattfek-7A.jpg",
+  "model": "yolo26n-pose.pt",
+  "min_kpt": 0.5,
+  "imgsz": 1280,
+  "status": "OK"
+}

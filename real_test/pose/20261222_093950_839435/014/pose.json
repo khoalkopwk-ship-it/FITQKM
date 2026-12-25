@@ -1,0 +1,80 @@
+{
+  "width": 960,
+  "height": 1440,
+  "people": 1,
+  "points": {
+    "left_shoulder": {
+      "id": 5,
+      "x": 569.835693359375,
+      "y": 899.6556396484375,
+      "confidence": 0.9990109205245972,
+      "ok": true
+    },
+    "right_shoulder": {
+      "id": 6,
+      "x": 271.1111145019531,
+      "y": 892.258544921875,
+      "confidence": 0.9996017813682556,
+      "ok": true
+    },
+    "left_elbow": {
+      "id": 7,
+      "x": 617.467041015625,
+      "y": 1124.2442626953125,
+      "confidence": 0.9792141914367676,
+      "ok": true
+    },
+    "right_elbow": {
+      "id": 8,
+      "x": 197.65496826171875,
+      "y": 1127.6217041015625,
+      "confidence": 0.9899460673332214,
+      "ok": true
+    },
+    "left_wrist": {
+      "id": 9,
+      "x": 599.101318359375,
+      "y": 1323.8226318359375,
+      "confidence": 0.89398193359375,
+      "ok": true
+    },
+    "right_wrist": {
+      "id": 10,
+      "x": 258.2206726074219,
+      "y": 1320.8609619140625,
+      "confidence": 0.9411704540252686,
+      "ok": true
+    },
+    "left_hip": {
+      "id": 11,
+      "x": 517.3701171875,
+      "y": 1349.671630859375,
+      "confidence": 0.9256947636604309,
+      "ok": true
+    },
+    "right_hip": {
+      "id": 12,
+      "x": 324.4299621582031,
+      "y": 1348.3826904296875,
+      "confidence": 0.9277285933494568,
+      "ok": true
+    }
+  },
+  "lengths_px": {
+    "shoulders": 298.816162109375,
+    "left_upper_arm": 229.58396911621094,
+    "left_forearm": 200.421630859375,
+    "left_arm": 430.00559997558594,
+    "right_upper_arm": 246.5595703125,
+    "right_forearm": 202.50830078125,
+    "right_arm": 449.06787109375
+  },
+  "issues": [],
+  "person_confidence": 0.9230665564537048,
+  "mask_source": "D:\\ThuAo\\real_test\\refinement\\20261222_085115_633440\\02_so-mi-ngan-tay_fbwPvGN6U1Y.jpg\\refined.png",
+  "image": "02_so-mi-ngan-tay_fbwPvGN6U1Y.jpg",
+  "model": "yolo26n-pose.pt",
+  "min_kpt": 0.5,
+  "imgsz": 640,
+  "status": "OK"
+}

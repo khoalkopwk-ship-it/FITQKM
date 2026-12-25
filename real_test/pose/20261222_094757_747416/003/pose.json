@@ -1,0 +1,74 @@
+{
+  "width": 960,
+  "height": 1440,
+  "people": 1,
+  "points": {
+    "left_shoulder": {
+      "id": 5,
+      "x": 689.4132080078125,
+      "y": 743.025390625,
+      "confidence": 0.9941781759262085,
+      "ok": true
+    },
+    "right_shoulder": {
+      "id": 6,
+      "x": 315.1282958984375,
+      "y": 746.12060546875,
+      "confidence": 0.9957956075668335,
+      "ok": true
+    },
+    "left_elbow": {
+      "id": 7,
+      "x": 772.77294921875,
+      "y": 997.350830078125,
+      "confidence": 0.9846883416175842,
+      "ok": true
+    },
+    "right_elbow": {
+      "id": 8,
+      "x": 265.9807434082031,
+      "y": 1045.8988037109375,
+      "confidence": 0.9615023732185364,
+      "ok": true
+    },
+    "left_wrist": {
+      "id": 9,
+      "x": 793.2313232421875,
+      "y": 1246.469482421875,
+      "confidence": 0.7213602066040039,
+      "ok": true
+    },
+    "right_wrist": {
+      "id": 10,
+      "x": 292.7532653808594,
+      "y": 1272.4793701171875,
+      "confidence": 0.6457963585853577,
+      "ok": true
+    },
+    "left_hip": {
+      "id": 11,
+      "x": 661.9264526367188,
+      "y": 1287.7484130859375,
+      "confidence": 0.5448034405708313,
+      "ok": true
+    },
+    "right_hip": {
+      "id": 12,
+      "x": 405.6070556640625,
+      "y": 1296.439453125,
+      "confidence": 0.3756456673145294,
+      "ok": false
+    }
+  },
+  "lengths_px": {},
+  "issues": [
+    "Hông phải thiếu hoặc độ tin cậy thấp"
+  ],
+  "person_confidence": 0.7788687944412231,
+  "mask_source": "mask_refine.py / radius auto",
+  "image": "01_ao-thun-den_dmaT2aD2CY8.jpg",
+  "model": "yolo26n-pose.pt",
+  "min_kpt": 0.5,
+  "imgsz": 1280,
+  "status": "REVIEW"
+}

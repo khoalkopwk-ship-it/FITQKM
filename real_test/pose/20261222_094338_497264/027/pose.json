@@ -1,0 +1,83 @@
+{
+  "width": 1152,
+  "height": 1440,
+  "people": 1,
+  "points": {
+    "left_shoulder": {
+      "id": 5,
+      "x": 763.4434814453125,
+      "y": 655.8970947265625,
+      "confidence": 0.996502161026001,
+      "ok": true
+    },
+    "right_shoulder": {
+      "id": 6,
+      "x": 316.5036926269531,
+      "y": 672.1500244140625,
+      "confidence": 0.9905017614364624,
+      "ok": true
+    },
+    "left_elbow": {
+      "id": 7,
+      "x": 1032.7733154296875,
+      "y": 681.4896240234375,
+      "confidence": 0.9877915382385254,
+      "ok": true
+    },
+    "right_elbow": {
+      "id": 8,
+      "x": 229.07005310058594,
+      "y": 899.3526611328125,
+      "confidence": 0.8690199851989746,
+      "ok": true
+    },
+    "left_wrist": {
+      "id": 9,
+      "x": 794.1461791992188,
+      "y": 476.0374755859375,
+      "confidence": 0.9958808422088623,
+      "ok": true
+    },
+    "right_wrist": {
+      "id": 10,
+      "x": 409.2270202636719,
+      "y": 599.0762329101562,
+      "confidence": 0.9597060084342957,
+      "ok": true
+    },
+    "left_hip": {
+      "id": 11,
+      "x": 673.1727905273438,
+      "y": 1344.437255859375,
+      "confidence": 0.7782613039016724,
+      "ok": true
+    },
+    "right_hip": {
+      "id": 12,
+      "x": 387.7331237792969,
+      "y": 1330.7816162109375,
+      "confidence": 0.5886448621749878,
+      "ok": true
+    }
+  },
+  "lengths_px": {
+    "shoulders": 447.2351989746094,
+    "left_upper_arm": 270.54302978515625,
+    "left_forearm": 314.886474609375,
+    "left_arm": 585.4295043945312,
+    "right_upper_arm": 243.4454345703125,
+    "right_forearm": 350.1748962402344,
+    "right_arm": 593.6203308105469
+  },
+  "issues": [
+    "Kiểm tra tư thế tay trái",
+    "Kiểm tra tư thế tay phải"
+  ],
+  "person_confidence": 0.875471830368042,
+  "mask_source": "mask_refine.py / radius auto",
+  "image": "05_ao-thun-xam-tim_W4KvFI-aXV4.jpg",
+  "model": "yolo26n-pose.pt",
+  "min_kpt": 0.5,
+  "imgsz": 640,
+  "status": "REVIEW"
+}

@@ -1,0 +1,79 @@
+{
+  "width": 960,
+  "height": 1440,
+  "people": 1,
+  "points": {
+    "left_shoulder": {
+      "id": 5,
+      "x": 815.5930786132812,
+      "y": 809.7073974609375,
+      "confidence": 0.9934564232826233,
+      "ok": true
+    },
+    "right_shoulder": {
+      "id": 6,
+      "x": 132.05638122558594,
+      "y": 798.6820678710938,
+      "confidence": 0.9967893362045288,
+      "ok": true
+    },
+    "left_elbow": {
+      "id": 7,
+      "x": 892.9002075195312,
+      "y": 1363.5987548828125,
+      "confidence": 0.2641068994998932,
+      "ok": false
+    },
+    "right_elbow": {
+      "id": 8,
+      "x": 0.0,
+      "y": 1319.2611083984375,
+      "confidence": 0.4588034451007843,
+      "ok": false
+    },
+    "left_wrist": {
+      "id": 9,
+      "x": 805.3334350585938,
+      "y": 1305.054443359375,
+      "confidence": 0.07767414301633835,
+      "ok": false
+    },
+    "right_wrist": {
+      "id": 10,
+      "x": 167.39772033691406,
+      "y": 1360.5526123046875,
+      "confidence": 0.09474655240774155,
+      "ok": false
+    },
+    "left_hip": {
+      "id": 11,
+      "x": 682.599365234375,
+      "y": 1440.0,
+      "confidence": 0.009713217616081238,
+      "ok": false
+    },
+    "right_hip": {
+      "id": 12,
+      "x": 268.3861389160156,
+      "y": 1440.0,
+      "confidence": 0.01061512716114521,
+      "ok": false
+    }
+  },
+  "lengths_px": {},
+  "issues": [
+    "Khuỷu trái thiếu hoặc độ tin cậy thấp",
+    "Khuỷu phải thiếu hoặc độ tin cậy thấp",
+    "Cổ tay trái thiếu hoặc độ tin cậy thấp",
+    "Cổ tay phải thiếu hoặc độ tin cậy thấp",
+    "Hông trái thiếu hoặc độ tin cậy thấp",
+    "Hông phải thiếu hoặc độ tin cậy thấp"
+  ],
+  "person_confidence": 0.9082450866699219,
+  "mask_source": "mask_refine.py / radius auto",
+  "image": "02_hoa-tiet-hoa-xanh-do_Ptwd7zHFxbg.jpg",
+  "model": "yolo26n-pose.pt",
+  "min_kpt": 0.5,
+  "imgsz": 640,
+  "status": "REVIEW"
+}

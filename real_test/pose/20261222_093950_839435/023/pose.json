@@ -1,0 +1,79 @@
+{
+  "width": 960,
+  "height": 1440,
+  "people": 1,
+  "points": {
+    "left_shoulder": {
+      "id": 5,
+      "x": 718.0681762695312,
+      "y": 1029.060546875,
+      "confidence": 0.9972266554832458,
+      "ok": true
+    },
+    "right_shoulder": {
+      "id": 6,
+      "x": 232.2695770263672,
+      "y": 929.8672485351562,
+      "confidence": 0.955233097076416,
+      "ok": true
+    },
+    "left_elbow": {
+      "id": 7,
+      "x": 720.4385375976562,
+      "y": 1440.0,
+      "confidence": 0.11827113479375839,
+      "ok": false
+    },
+    "right_elbow": {
+      "id": 8,
+      "x": 218.79612731933594,
+      "y": 1304.92431640625,
+      "confidence": 0.06500710546970367,
+      "ok": false
+    },
+    "left_wrist": {
+      "id": 9,
+      "x": 506.7102355957031,
+      "y": 1353.488525390625,
+      "confidence": 0.009256972931325436,
+      "ok": false
+    },
+    "right_wrist": {
+      "id": 10,
+      "x": 212.28094482421875,
+      "y": 1324.487548828125,
+      "confidence": 0.009014236740767956,
+      "ok": false
+    },
+    "left_hip": {
+      "id": 11,
+      "x": 606.0073852539062,
+      "y": 1440.0,
+      "confidence": 0.0018677720800042152,
+      "ok": false
+    },
+    "right_hip": {
+      "id": 12,
+      "x": 274.72735595703125,
+      "y": 1433.63720703125,
+      "confidence": 0.0014539652038365602,
+      "ok": false
+    }
+  },
+  "lengths_px": {},
+  "issues": [
+    "Khuỷu trái thiếu hoặc độ tin cậy thấp",
+    "Khuỷu phải thiếu hoặc độ tin cậy thấp",
+    "Cổ tay trái thiếu hoặc độ tin cậy thấp",
+    "Cổ tay phải thiếu hoặc độ tin cậy thấp",
+    "Hông trái thiếu hoặc độ tin cậy thấp",
+    "Hông phải thiếu hoặc độ tin cậy thấp"
+  ],
+  "person_confidence": 0.9219149947166443,
+  "mask_source": "D:\\ThuAo\\real_test\\refinement\\20261222_085115_633440\\04_ao-thun-co-v_IfNMPA3Cc1Q.jpg\\refined.png",
+  "image": "04_ao-thun-co-v_IfNMPA3Cc1Q.jpg",
+  "model": "yolo26n-pose.pt",
+  "min_kpt": 0.5,
+  "imgsz": 640,
+  "status": "REVIEW"
+}

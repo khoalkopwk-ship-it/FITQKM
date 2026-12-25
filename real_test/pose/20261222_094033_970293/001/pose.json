@@ -1,0 +1,80 @@
+{
+  "width": 1152,
+  "height": 1440,
+  "people": 1,
+  "points": {
+    "left_shoulder": {
+      "id": 5,
+      "x": 783.0452270507812,
+      "y": 688.783447265625,
+      "confidence": 0.9983140230178833,
+      "ok": true
+    },
+    "right_shoulder": {
+      "id": 6,
+      "x": 401.0578308105469,
+      "y": 693.004150390625,
+      "confidence": 0.9986305236816406,
+      "ok": true
+    },
+    "left_elbow": {
+      "id": 7,
+      "x": 773.4249877929688,
+      "y": 1014.4122314453125,
+      "confidence": 0.9877748489379883,
+      "ok": true
+    },
+    "right_elbow": {
+      "id": 8,
+      "x": 394.6331787109375,
+      "y": 996.9503784179688,
+      "confidence": 0.8644169569015503,
+      "ok": true
+    },
+    "left_wrist": {
+      "id": 9,
+      "x": 486.79315185546875,
+      "y": 1028.1634521484375,
+      "confidence": 0.994164764881134,
+      "ok": true
+    },
+    "right_wrist": {
+      "id": 10,
+      "x": 458.70526123046875,
+      "y": 1049.3380126953125,
+      "confidence": 0.838187575340271,
+      "ok": true
+    },
+    "left_hip": {
+      "id": 11,
+      "x": 734.816162109375,
+      "y": 1301.623046875,
+      "confidence": 0.9150373935699463,
+      "ok": true
+    },
+    "right_hip": {
+      "id": 12,
+      "x": 483.5940246582031,
+      "y": 1297.9765625,
+      "confidence": 0.910774827003479,
+      "ok": true
+    }
+  },
+  "lengths_px": {
+    "shoulders": 382.0107116699219,
+    "left_upper_arm": 325.7708435058594,
+    "left_forearm": 286.9615173339844,
+    "left_arm": 612.7323608398438,
+    "right_upper_arm": 304.0141296386719,
+    "right_forearm": 82.76289367675781,
+    "right_arm": 386.7770233154297
+  },
+  "issues": [],
+  "person_confidence": 0.8855676651000977,
+  "mask_source": "mask_refine.py / radius 2",
+  "image": "03_ao-dai-tay-trang_j893KVq9xK0.jpg",
+  "model": "yolo26n-pose.pt",
+  "min_kpt": 0.5,
+  "imgsz": 640,
+  "status": "OK"
+}

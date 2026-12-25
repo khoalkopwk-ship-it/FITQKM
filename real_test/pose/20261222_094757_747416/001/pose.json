@@ -1,0 +1,82 @@
+{
+  "width": 960,
+  "height": 1440,
+  "people": 1,
+  "points": {
+    "left_shoulder": {
+      "id": 5,
+      "x": 646.5919189453125,
+      "y": 726.5907592773438,
+      "confidence": 0.9938657879829407,
+      "ok": true
+    },
+    "right_shoulder": {
+      "id": 6,
+      "x": 378.80133056640625,
+      "y": 733.7734985351562,
+      "confidence": 0.9995237588882446,
+      "ok": true
+    },
+    "left_elbow": {
+      "id": 7,
+      "x": 673.2409057617188,
+      "y": 1011.3052978515625,
+      "confidence": 0.8575195670127869,
+      "ok": true
+    },
+    "right_elbow": {
+      "id": 8,
+      "x": 242.03207397460938,
+      "y": 910.154296875,
+      "confidence": 0.9954208731651306,
+      "ok": true
+    },
+    "left_wrist": {
+      "id": 9,
+      "x": 629.0826416015625,
+      "y": 1166.139892578125,
+      "confidence": 0.6780677437782288,
+      "ok": true
+    },
+    "right_wrist": {
+      "id": 10,
+      "x": 409.1687927246094,
+      "y": 726.9600830078125,
+      "confidence": 0.9984421133995056,
+      "ok": true
+    },
+    "left_hip": {
+      "id": 11,
+      "x": 597.3911743164062,
+      "y": 1207.111328125,
+      "confidence": 0.994397759437561,
+      "ok": true
+    },
+    "right_hip": {
+      "id": 12,
+      "x": 422.76641845703125,
+      "y": 1207.2177734375,
+      "confidence": 0.998431384563446,
+      "ok": true
+    }
+  },
+  "lengths_px": {
+    "shoulders": 267.88690185546875,
+    "left_upper_arm": 285.958984375,
+    "left_forearm": 161.00840759277344,
+    "left_arm": 446.96739196777344,
+    "right_upper_arm": 223.1950225830078,
+    "right_forearm": 247.98146057128906,
+    "right_arm": 471.1764831542969
+  },
+  "issues": [
+    "Kiểm tra tư thế tay phải"
+  ],
+  "person_confidence": 0.8328707218170166,
+  "mask_source": "mask_refine.py / radius auto",
+  "image": "01_ao-dai-tay-xanh-nhat_awO5J5S75aM.jpg",
+  "model": "yolo26n-pose.pt",
+  "min_kpt": 0.5,
+  "imgsz": 1280,
+  "status": "REVIEW"
+}

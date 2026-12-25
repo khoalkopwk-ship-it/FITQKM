@@ -1,0 +1,80 @@
+{
+  "width": 960,
+  "height": 1440,
+  "people": 1,
+  "points": {
+    "left_shoulder": {
+      "id": 5,
+      "x": 714.77587890625,
+      "y": 664.3999633789062,
+      "confidence": 0.9931150078773499,
+      "ok": true
+    },
+    "right_shoulder": {
+      "id": 6,
+      "x": 444.7119445800781,
+      "y": 612.1968994140625,
+      "confidence": 0.9874009490013123,
+      "ok": true
+    },
+    "left_elbow": {
+      "id": 7,
+      "x": 752.7664184570312,
+      "y": 1004.7418823242188,
+      "confidence": 0.8355756402015686,
+      "ok": true
+    },
+    "right_elbow": {
+      "id": 8,
+      "x": 437.7881164550781,
+      "y": 868.4839477539062,
+      "confidence": 0.9758382439613342,
+      "ok": true
+    },
+    "left_wrist": {
+      "id": 9,
+      "x": 520.8064575195312,
+      "y": 1028.5816650390625,
+      "confidence": 0.7174768447875977,
+      "ok": true
+    },
+    "right_wrist": {
+      "id": 10,
+      "x": 343.2952880859375,
+      "y": 937.1185913085938,
+      "confidence": 0.9832953810691833,
+      "ok": true
+    },
+    "left_hip": {
+      "id": 11,
+      "x": 578.8685302734375,
+      "y": 1192.3077392578125,
+      "confidence": 0.7262880206108093,
+      "ok": true
+    },
+    "right_hip": {
+      "id": 12,
+      "x": 402.3432312011719,
+      "y": 1156.2059326171875,
+      "confidence": 0.7814875841140747,
+      "ok": true
+    }
+  },
+  "lengths_px": {
+    "shoulders": 275.06304931640625,
+    "left_upper_arm": 342.4556884765625,
+    "left_forearm": 233.1818084716797,
+    "left_arm": 575.6374969482422,
+    "right_upper_arm": 256.38055419921875,
+    "right_forearm": 116.78873443603516,
+    "right_arm": 373.1692886352539
+  },
+  "issues": [],
+  "person_confidence": 0.740617573261261,
+  "mask_source": "mask_refine.py / radius auto",
+  "image": "02_ao-dai-tay-den_GmcF41dXgr8.jpg",
+  "model": "yolo26n-pose.pt",
+  "min_kpt": 0.5,
+  "imgsz": 1280,
+  "status": "OK"
+}

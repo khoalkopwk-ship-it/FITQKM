@@ -1,0 +1,76 @@
+{
+  "width": 1440,
+  "height": 960,
+  "people": 1,
+  "points": {
+    "left_shoulder": {
+      "id": 5,
+      "x": 916.5974731445312,
+      "y": 500.3004150390625,
+      "confidence": 0.9966316819190979,
+      "ok": true
+    },
+    "right_shoulder": {
+      "id": 6,
+      "x": 1016.49951171875,
+      "y": 459.1966857910156,
+      "confidence": 0.9282302260398865,
+      "ok": true
+    },
+    "left_elbow": {
+      "id": 7,
+      "x": 569.2727661132812,
+      "y": 797.1044921875,
+      "confidence": 0.9962665438652039,
+      "ok": true
+    },
+    "right_elbow": {
+      "id": 8,
+      "x": 818.8822631835938,
+      "y": 745.232666015625,
+      "confidence": 0.7991553544998169,
+      "ok": true
+    },
+    "left_wrist": {
+      "id": 9,
+      "x": 649.1829833984375,
+      "y": 437.2189636230469,
+      "confidence": 0.9865407347679138,
+      "ok": true
+    },
+    "right_wrist": {
+      "id": 10,
+      "x": 707.8109130859375,
+      "y": 463.88665771484375,
+      "confidence": 0.6489092707633972,
+      "ok": true
+    },
+    "left_hip": {
+      "id": 11,
+      "x": 843.4534301757812,
+      "y": 960.0,
+      "confidence": 0.13427753746509552,
+      "ok": false
+    },
+    "right_hip": {
+      "id": 12,
+      "x": 858.8255615234375,
+      "y": 936.3754272460938,
+      "confidence": 0.07834037393331528,
+      "ok": false
+    }
+  },
+  "lengths_px": {},
+  "issues": [
+    "Hông trái thiếu hoặc độ tin cậy thấp",
+    "Hông phải thiếu hoặc độ tin cậy thấp",
+    "Thiếu mask YOLO"
+  ],
+  "person_confidence": 0.9135647416114807,
+  "mask_source": "Thiếu mask YOLO",
+  "image": "03_ao-xanh-la-nen-xanh-la_AKGL3fxnFaY.jpg",
+  "model": "yolo26n-pose.pt",
+  "min_kpt": 0.5,
+  "imgsz": 640,
+  "status": "REVIEW"
+}

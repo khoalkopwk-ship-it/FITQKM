@@ -1,0 +1,28 @@
+﻿folder,image,status,people,valid_points,issues
+001,01_ao-dai-tay-xanh-nhat_awO5J5S75aM.jpg,REVIEW,1,8,Kiểm tra tư thế tay phải
+002,01_ao-den-nen-den_CdObhuoQ7Q0.jpg,REVIEW,1,4,Khuỷu trái thiếu hoặc độ tin cậy thấp | Cổ tay trái thiếu hoặc độ tin cậy thấp | Hông trái thiếu hoặc độ tin cậy thấp | Hông phải thiếu hoặc độ tin cậy thấp | Thiếu mask YOLO
+003,01_ao-thun-den_dmaT2aD2CY8.jpg,REVIEW,1,4,Cổ tay trái thiếu hoặc độ tin cậy thấp | Cổ tay phải thiếu hoặc độ tin cậy thấp | Hông trái thiếu hoặc độ tin cậy thấp | Hông phải thiếu hoặc độ tin cậy thấp
+004,01_ao-thun-trang_UzccOMYmrog.jpg,OK,1,8,
+005,01_hoa-tiet-do-kin-than_LvPRNMgCR5E.jpg,REVIEW,2,0,"Phát hiện 2 người, cần đúng một người"
+006,01_oversize-hong_ryVx7NgAzys.jpg,OK,1,8,
+007,01_so-mi-xanh-xam_-uJ3N7HLiEg.jpg,OK,1,8,
+008,02_ao-be-nen-be_h5L7zGSd_AY.jpg,REVIEW,1,3,Khuỷu trái thiếu hoặc độ tin cậy thấp | Cổ tay trái thiếu hoặc độ tin cậy thấp | Cổ tay phải thiếu hoặc độ tin cậy thấp | Hông trái thiếu hoặc độ tin cậy thấp | Hông phải thiếu hoặc độ tin cậy thấp
+009,02_ao-dai-tay-den_GmcF41dXgr8.jpg,OK,1,8,
+010,02_ao-thun-den_iOWry_4xGmc.jpg,REVIEW,6,0,"Phát hiện 6 người, cần đúng một người"
+011,02_ao-thun-trang_KyGuDCAj-t4.jpg,OK,1,8,
+012,02_hoa-tiet-hoa-xanh-do_Ptwd7zHFxbg.jpg,REVIEW,1,2,Khuỷu trái thiếu hoặc độ tin cậy thấp | Khuỷu phải thiếu hoặc độ tin cậy thấp | Cổ tay trái thiếu hoặc độ tin cậy thấp | Cổ tay phải thiếu hoặc độ tin cậy thấp | Hông trái thiếu hoặc độ tin cậy thấp | Hông phải thiếu hoặc độ tin cậy thấp
+013,02_oversize-xam_xsattfek-7A.jpg,OK,1,8,
+014,02_so-mi-ngan-tay_fbwPvGN6U1Y.jpg,OK,1,8,
+015,03_ao-dai-tay-trang_j893KVq9xK0.jpg,OK,1,8,
+016,03_ao-thun-in-hinh_2jKVEVB-zXI.jpg,REVIEW,1,2,Vai trái thiếu hoặc độ tin cậy thấp | Khuỷu trái thiếu hoặc độ tin cậy thấp | Cổ tay trái thiếu hoặc độ tin cậy thấp | Cổ tay phải thiếu hoặc độ tin cậy thấp | Hông trái thiếu hoặc độ tin cậy thấp | Hông phải thiếu hoặc độ tin cậy thấp
+017,03_ao-thun-soc-ngang_2F5LEC6OC1A.jpg,REVIEW,1,5,Cổ tay phải thiếu hoặc độ tin cậy thấp | Hông trái thiếu hoặc độ tin cậy thấp | Hông phải thiếu hoặc độ tin cậy thấp
+018,03_ao-xanh-la-nen-xanh-la_AKGL3fxnFaY.jpg,REVIEW,1,6,Hông trái thiếu hoặc độ tin cậy thấp | Hông phải thiếu hoặc độ tin cậy thấp | Thiếu mask YOLO
+019,03_hoa-tiet-xanh-li-ti_1zJQeeB4CoE.jpg,REVIEW,1,7,Cổ tay trái thiếu hoặc độ tin cậy thấp
+020,03_oversize-trang_rEOtqbiU9lw.jpg,OK,1,8,
+021,03_so-mi-xanh-duong_taUbCF4znRc.jpg,REVIEW,1,8,Kiểm tra tư thế tay trái | Kiểm tra tư thế tay phải
+022,04_ao-dai-tay-trang-nang-tay_EdLOP7hoki0.jpg,REVIEW,1,8,Kiểm tra tư thế tay trái | Kiểm tra tư thế tay phải
+023,04_ao-thun-co-v_IfNMPA3Cc1Q.jpg,REVIEW,1,2,Khuỷu trái thiếu hoặc độ tin cậy thấp | Khuỷu phải thiếu hoặc độ tin cậy thấp | Cổ tay trái thiếu hoặc độ tin cậy thấp | Cổ tay phải thiếu hoặc độ tin cậy thấp | Hông trái thiếu hoặc độ tin cậy thấp | Hông phải thiếu hoặc độ tin cậy thấp
+024,04_ao-thun-logo_s7dZK2Vdq6Q.jpg,REVIEW,1,8,Kiểm tra tư thế tay phải
+025,05_ao-dai-tay-hong-nhat_2HTX85gxynM.jpg,REVIEW,1,4,Cổ tay trái thiếu hoặc độ tin cậy thấp | Cổ tay phải thiếu hoặc độ tin cậy thấp | Hông trái thiếu hoặc độ tin cậy thấp | Hông phải thiếu hoặc độ tin cậy thấp
+026,05_ao-thun-trang-nen-vang_zG1c8Q6H9C8.jpg,REVIEW,1,6,Hông trái thiếu hoặc độ tin cậy thấp | Hông phải thiếu hoặc độ tin cậy thấp | Thiếu mask YOLO
+027,05_ao-thun-xam-tim_W4KvFI-aXV4.jpg,REVIEW,1,8,Kiểm tra tư thế tay trái | Kiểm tra tư thế tay phải

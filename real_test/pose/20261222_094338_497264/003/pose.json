@@ -1,0 +1,77 @@
+{
+  "width": 960,
+  "height": 1440,
+  "people": 1,
+  "points": {
+    "left_shoulder": {
+      "id": 5,
+      "x": 717.804443359375,
+      "y": 756.5443725585938,
+      "confidence": 0.9996452331542969,
+      "ok": true
+    },
+    "right_shoulder": {
+      "id": 6,
+      "x": 282.4998474121094,
+      "y": 776.736572265625,
+      "confidence": 0.9997918009757996,
+      "ok": true
+    },
+    "left_elbow": {
+      "id": 7,
+      "x": 775.5886840820312,
+      "y": 1127.1353759765625,
+      "confidence": 0.9886676669120789,
+      "ok": true
+    },
+    "right_elbow": {
+      "id": 8,
+      "x": 252.56605529785156,
+      "y": 1194.51220703125,
+      "confidence": 0.982381284236908,
+      "ok": true
+    },
+    "left_wrist": {
+      "id": 9,
+      "x": 818.281494140625,
+      "y": 1440.0,
+      "confidence": 0.4205385148525238,
+      "ok": false
+    },
+    "right_wrist": {
+      "id": 10,
+      "x": 262.7522888183594,
+      "y": 1440.0,
+      "confidence": 0.4146363437175751,
+      "ok": false
+    },
+    "left_hip": {
+      "id": 11,
+      "x": 696.9342651367188,
+      "y": 1424.4346923828125,
+      "confidence": 0.394610196352005,
+      "ok": false
+    },
+    "right_hip": {
+      "id": 12,
+      "x": 406.3243103027344,
+      "y": 1438.61181640625,
+      "confidence": 0.30271780490875244,
+      "ok": false
+    }
+  },
+  "lengths_px": {},
+  "issues": [
+    "Cổ tay trái thiếu hoặc độ tin cậy thấp",
+    "Cổ tay phải thiếu hoặc độ tin cậy thấp",
+    "Hông trái thiếu hoặc độ tin cậy thấp",
+    "Hông phải thiếu hoặc độ tin cậy thấp"
+  ],
+  "person_confidence": 0.9132455587387085,
+  "mask_source": "mask_refine.py / radius auto",
+  "image": "01_ao-thun-den_dmaT2aD2CY8.jpg",
+  "model": "yolo26n-pose.pt",
+  "min_kpt": 0.5,
+  "imgsz": 640,
+  "status": "REVIEW"
+}

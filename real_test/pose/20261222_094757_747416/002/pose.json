@@ -1,0 +1,80 @@
+{
+  "width": 960,
+  "height": 1440,
+  "people": 1,
+  "points": {
+    "left_shoulder": {
+      "id": 5,
+      "x": 817.6309204101562,
+      "y": 980.8650512695312,
+      "confidence": 0.8032324314117432,
+      "ok": true
+    },
+    "right_shoulder": {
+      "id": 6,
+      "x": 257.8841857910156,
+      "y": 920.7499389648438,
+      "confidence": 0.895535409450531,
+      "ok": true
+    },
+    "left_elbow": {
+      "id": 7,
+      "x": 767.4571533203125,
+      "y": 1374.9422607421875,
+      "confidence": 0.020504053682088852,
+      "ok": false
+    },
+    "right_elbow": {
+      "id": 8,
+      "x": 159.45980834960938,
+      "y": 1239.271728515625,
+      "confidence": 0.12548404932022095,
+      "ok": false
+    },
+    "left_wrist": {
+      "id": 9,
+      "x": 594.5530395507812,
+      "y": 1358.690673828125,
+      "confidence": 0.0342913419008255,
+      "ok": false
+    },
+    "right_wrist": {
+      "id": 10,
+      "x": 194.70977783203125,
+      "y": 1225.93212890625,
+      "confidence": 0.07961399853229523,
+      "ok": false
+    },
+    "left_hip": {
+      "id": 11,
+      "x": 661.5223999023438,
+      "y": 1388.0167236328125,
+      "confidence": 0.006238320376724005,
+      "ok": false
+    },
+    "right_hip": {
+      "id": 12,
+      "x": 260.21563720703125,
+      "y": 1356.666015625,
+      "confidence": 0.008744321763515472,
+      "ok": false
+    }
+  },
+  "lengths_px": {},
+  "issues": [
+    "Khuỷu trái thiếu hoặc độ tin cậy thấp",
+    "Khuỷu phải thiếu hoặc độ tin cậy thấp",
+    "Cổ tay trái thiếu hoặc độ tin cậy thấp",
+    "Cổ tay phải thiếu hoặc độ tin cậy thấp",
+    "Hông trái thiếu hoặc độ tin cậy thấp",
+    "Hông phải thiếu hoặc độ tin cậy thấp",
+    "Thiếu mask YOLO"
+  ],
+  "person_confidence": 0.8277205228805542,
+  "mask_source": "Thiếu mask YOLO",
+  "image": "01_ao-den-nen-den_CdObhuoQ7Q0.jpg",
+  "model": "yolo26n-pose.pt",
+  "min_kpt": 0.5,
+  "imgsz": 1280,
+  "status": "REVIEW"
+}

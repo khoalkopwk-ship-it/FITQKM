@@ -1,0 +1,78 @@
+{
+  "width": 960,
+  "height": 1440,
+  "people": 1,
+  "points": {
+    "left_shoulder": {
+      "id": 5,
+      "x": 840.3980712890625,
+      "y": 991.3847045898438,
+      "confidence": 0.9881883263587952,
+      "ok": true
+    },
+    "right_shoulder": {
+      "id": 6,
+      "x": 392.6081237792969,
+      "y": 878.1680908203125,
+      "confidence": 0.9930385947227478,
+      "ok": true
+    },
+    "left_elbow": {
+      "id": 7,
+      "x": 617.5392456054688,
+      "y": 1414.066650390625,
+      "confidence": 0.09181571006774902,
+      "ok": false
+    },
+    "right_elbow": {
+      "id": 8,
+      "x": 85.4691390991211,
+      "y": 1186.39404296875,
+      "confidence": 0.8206413984298706,
+      "ok": true
+    },
+    "left_wrist": {
+      "id": 9,
+      "x": 402.1025695800781,
+      "y": 1333.03076171875,
+      "confidence": 0.036409273743629456,
+      "ok": false
+    },
+    "right_wrist": {
+      "id": 10,
+      "x": 104.23975372314453,
+      "y": 964.3450927734375,
+      "confidence": 0.6689992547035217,
+      "ok": true
+    },
+    "left_hip": {
+      "id": 11,
+      "x": 583.368408203125,
+      "y": 1440.0,
+      "confidence": 0.002089401241391897,
+      "ok": false
+    },
+    "right_hip": {
+      "id": 12,
+      "x": 249.95938110351562,
+      "y": 1377.9205322265625,
+      "confidence": 0.007105486001819372,
+      "ok": false
+    }
+  },
+  "lengths_px": {},
+  "issues": [
+    "Khuỷu trái thiếu hoặc độ tin cậy thấp",
+    "Cổ tay trái thiếu hoặc độ tin cậy thấp",
+    "Hông trái thiếu hoặc độ tin cậy thấp",
+    "Hông phải thiếu hoặc độ tin cậy thấp",
+    "Thiếu refined.png trong lần chạy đã chọn"
+  ],
+  "person_confidence": 0.8950498700141907,
+  "mask_source": "Thiếu refined.png trong lần chạy đã chọn",
+  "image": "01_ao-den-nen-den_CdObhuoQ7Q0.jpg",
+  "model": "yolo26n-pose.pt",
+  "min_kpt": 0.5,
+  "imgsz": 640,
+  "status": "REVIEW"
+}

@@ -1,0 +1,80 @@
+{
+  "width": 960,
+  "height": 1440,
+  "people": 1,
+  "points": {
+    "left_shoulder": {
+      "id": 5,
+      "x": 746.0144653320312,
+      "y": 660.0035400390625,
+      "confidence": 0.9973204731941223,
+      "ok": true
+    },
+    "right_shoulder": {
+      "id": 6,
+      "x": 400.98638916015625,
+      "y": 682.4159545898438,
+      "confidence": 0.9987899661064148,
+      "ok": true
+    },
+    "left_elbow": {
+      "id": 7,
+      "x": 796.2328491210938,
+      "y": 1102.3001708984375,
+      "confidence": 0.9435235261917114,
+      "ok": true
+    },
+    "right_elbow": {
+      "id": 8,
+      "x": 366.3895263671875,
+      "y": 1128.2293701171875,
+      "confidence": 0.9792340993881226,
+      "ok": true
+    },
+    "left_wrist": {
+      "id": 9,
+      "x": 869.459228515625,
+      "y": 1414.86181640625,
+      "confidence": 0.6209859848022461,
+      "ok": true
+    },
+    "right_wrist": {
+      "id": 10,
+      "x": 376.1391296386719,
+      "y": 1419.4075927734375,
+      "confidence": 0.6145996451377869,
+      "ok": true
+    },
+    "left_hip": {
+      "id": 11,
+      "x": 735.01806640625,
+      "y": 1365.556396484375,
+      "confidence": 0.6866952180862427,
+      "ok": true
+    },
+    "right_hip": {
+      "id": 12,
+      "x": 516.3661499023438,
+      "y": 1377.6151123046875,
+      "confidence": 0.7322782278060913,
+      "ok": true
+    }
+  },
+  "lengths_px": {
+    "shoulders": 345.7552490234375,
+    "left_upper_arm": 445.1383972167969,
+    "left_forearm": 321.0247497558594,
+    "left_arm": 766.1631469726562,
+    "right_upper_arm": 447.15380859375,
+    "right_forearm": 291.3414001464844,
+    "right_arm": 738.4952087402344
+  },
+  "issues": [],
+  "person_confidence": 0.8479771614074707,
+  "mask_source": "D:\\ThuAo\\real_test\\refinement\\20261222_085115_633440\\02_ao-thun-trang_KyGuDCAj-t4.jpg\\refined.png",
+  "image": "02_ao-thun-trang_KyGuDCAj-t4.jpg",
+  "model": "yolo26n-pose.pt",
+  "min_kpt": 0.5,
+  "imgsz": 640,
+  "status": "OK"
+}

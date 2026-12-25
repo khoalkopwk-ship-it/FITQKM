@@ -1,0 +1,75 @@
+{
+  "width": 960,
+  "height": 1440,
+  "people": 1,
+  "points": {
+    "left_shoulder": {
+      "id": 5,
+      "x": 666.3902587890625,
+      "y": 673.2321166992188,
+      "confidence": 0.9921873807907104,
+      "ok": true
+    },
+    "right_shoulder": {
+      "id": 6,
+      "x": 384.46905517578125,
+      "y": 660.7619018554688,
+      "confidence": 0.9083747267723083,
+      "ok": true
+    },
+    "left_elbow": {
+      "id": 7,
+      "x": 690.6932373046875,
+      "y": 948.205078125,
+      "confidence": 0.997456967830658,
+      "ok": true
+    },
+    "right_elbow": {
+      "id": 8,
+      "x": 286.3712463378906,
+      "y": 700.3643798828125,
+      "confidence": 0.2747456431388855,
+      "ok": false
+    },
+    "left_wrist": {
+      "id": 9,
+      "x": 652.4008178710938,
+      "y": 1183.672119140625,
+      "confidence": 0.987572193145752,
+      "ok": true
+    },
+    "right_wrist": {
+      "id": 10,
+      "x": 286.53125,
+      "y": 638.7811889648438,
+      "confidence": 0.389253705739975,
+      "ok": false
+    },
+    "left_hip": {
+      "id": 11,
+      "x": 549.349365234375,
+      "y": 1140.0184326171875,
+      "confidence": 0.9978274703025818,
+      "ok": true
+    },
+    "right_hip": {
+      "id": 12,
+      "x": 372.8056640625,
+      "y": 1122.5677490234375,
+      "confidence": 0.9952418804168701,
+      "ok": true
+    }
+  },
+  "lengths_px": {},
+  "issues": [
+    "Khuỷu phải thiếu hoặc độ tin cậy thấp",
+    "Cổ tay phải thiếu hoặc độ tin cậy thấp"
+  ],
+  "person_confidence": 0.7048153281211853,
+  "mask_source": "mask_refine.py / radius auto",
+  "image": "04_ao-thun-logo_s7dZK2Vdq6Q.jpg",
+  "model": "yolo26n-pose.pt",
+  "min_kpt": 0.5,
+  "imgsz": 1280,
+  "status": "REVIEW"
+}

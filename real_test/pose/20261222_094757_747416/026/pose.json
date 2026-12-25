@@ -1,0 +1,17 @@
+{
+  "width": 960,
+  "height": 1440,
+  "people": 2,
+  "points": {},
+  "lengths_px": {},
+  "issues": [
+    "Phát hiện 2 người, cần đúng một người",
+    "Thiếu mask YOLO"
+  ],
+  "mask_source": "Thiếu mask YOLO",
+  "image": "05_ao-thun-trang-nen-vang_zG1c8Q6H9C8.jpg",
+  "model": "yolo26n-pose.pt",
+  "min_kpt": 0.5,
+  "imgsz": 1280,
+  "status": "REVIEW"
+}
