@@ -1,0 +1,29 @@
+{
+  "total_products": 279,
+  "counts_by_category": {
+    "01_vest": 19,
+    "02_plain_tshirt": 60,
+    "03_logo": 50,
+    "04_graphic_print": 30,
+    "05_plaid": 20,
+    "06_complex_pattern": 20,
+    "07_polo": 20,
+    "08_plain_shirt": 20,
+    "09_long_sleeve": 20,
+    "10_oversize": 20
+  },
+  "by_source": {
+    "FITQKM_local_unlabelled_products_raw": 12,
+    "Wikimedia_Commons_or_VITON_HD_TEST": 4,
+    "TryOnVirtual/VITON-HD-TEST": 13,
+    "glanceai/VTON-Synthetic-Pairs (mens-upperwear/test)": 144,
+    "glanceai/VTON-Synthetic-Pairs (mens-upperwear/train)": 104,
+    "User_Uploaded_TestCase": 2
+  },
+  "by_split": {
+    "dev": 85,
+    "final_test": 194
+  },
+  "persons_count": 20,
+  "total_pairs": 837
+}
