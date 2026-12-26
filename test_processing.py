@@ -4,8 +4,7 @@ import unittest
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
-from processing import (analyze_person, analyze_product, refine_scipy,
-                        read_mask, read_image, save_result)
+from processing import analyze_person, analyze_product, read_image, save_result
 
 class PipelineTests(unittest.TestCase):
     def setUp(self):

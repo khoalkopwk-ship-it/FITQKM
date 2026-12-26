@@ -433,9 +433,25 @@ def analyze_garment(rgb, mask, category_hint=None, garment_type=None, sleeve_typ
         g_auto, s_auto, n_auto, w_auto = g_hint, s_hint, n_hint, w_hint
 
     g_type = garment_type or g_auto
-    s_type = sleeve_type or s_auto
+    _explicit_sleeve_map = {
+        'gile': 'sleeveless', 'vest': 'sleeveless', 'tank_top': 'sleeveless',
+        'tshirt_short': 'short', 'oversize_tshirt': 'short', 'polo_short': 'short', 'shirt_short': 'short',
+        'tshirt_long': 'long', 'polo_long': 'long', 'shirt_long': 'long',
+        'sweater': 'long', 'hoodie': 'long', 'blazer': 'long', 'jacket_zip': 'long',
+    }
+    if sleeve_type is not None:
+        s_type = sleeve_type
+    elif garment_type is not None and garment_type in _explicit_sleeve_map:
+        s_type = _explicit_sleeve_map[garment_type]
+    else:
+        s_type = s_auto
     n_type = neckline_type or n_auto
-    w_mode = wear_mode or ('layer' if g_type in LAYER_GARMENT_TYPES else w_auto)
+    if wear_mode is not None:
+        w_mode = wear_mode
+    elif garment_type is not None:
+        w_mode = 'layer' if g_type in LAYER_GARMENT_TYPES else 'replace'
+    else:
+        w_mode = 'layer' if g_type in LAYER_GARMENT_TYPES else w_auto
 
     # 2. Baseline contour landmarks
     contour_lm, dp_cost = detect_landmarks_contour_only(m, sleeve_type='long' if s_type == 'long' else 'short')

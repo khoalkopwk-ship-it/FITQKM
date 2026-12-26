@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from core.garment_analysis import analyze_garment, detect_landmarks_contour_only
-from core.human_analysis import validate_person_input, compute_body_anchors, HumanAnalysis, InputValidationResult
+from core.human_analysis import validate_person_input, compute_body_anchors, HumanAnalysis
 from core.warping import CoordTransform, WARP_METHODS, warp_garment, build_smart_agnostic_mask
 from core.occlusion import build_intermediate_masks
 from core.inpainting import INPAINT_METHODS, restore_exposed_regions
@@ -288,6 +288,124 @@ class Stage3To9Tests(unittest.TestCase):
         info_plaid = detect_graphic_logo_regions(src_plaid, m)
         self.assertFalse(info_plaid['has_logo'])
         self.assertTrue(info_plaid['is_allover_pattern'])
+
+    def test_explicit_garment_type_overrides_sleeve_and_mode(self):
+        rgb, mask = _make_synth_garment(sleeveless=False)
+        g_gile = analyze_garment(rgb, mask, garment_type='gile')
+        self.assertEqual(g_gile.garment_type, 'gile')
+        self.assertEqual(g_gile.sleeve_type, 'sleeveless')
+        self.assertEqual(g_gile.wear_mode, 'layer')
+
+        g_long = analyze_garment(rgb, mask, garment_type='tshirt_long')
+        self.assertEqual(g_long.sleeve_type, 'long')
+        self.assertEqual(g_long.wear_mode, 'replace')
+
+    def test_width_length_scale_activates_in_catvton_smart_mask(self):
+        rgb, mask = _make_synth_garment(sleeveless=False)
+        prod_a = analyze_garment(rgb, mask)
+        _, h_obj = _make_mock_human()
+        m_default = build_smart_agnostic_mask(h_obj, prod_a, wear_mode='replace', width_scale=1.0, length_scale=1.0)['agnostic_mask']
+        m_wide = build_smart_agnostic_mask(h_obj, prod_a, wear_mode='replace', width_scale=1.20, length_scale=1.15)['agnostic_mask']
+        self.assertGreater(int(m_wide.sum()), int(m_default.sum()))
+
+    def test_human_feedback_dataset_export_formats(self):
+        from core.feedback_dataset import (
+            save_product_mask_feedback,
+            save_person_mask_feedback,
+            save_pose_feedback,
+            get_feedback_counts,
+        )
+        rgb, mask = _make_synth_garment(sleeveless=False)
+        _, h_obj = _make_mock_human()
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            img_p = tdp / 'sample_input.png'
+            Image.fromarray(rgb).save(img_p)
+            fb_root = tdp / 'human_feedback'
+
+            r_prod = save_product_mask_feedback(img_p, mask, category='tshirt_short', base_dir=fb_root / 'product_seg')
+            self.assertTrue(Path(r_prod['mask']).is_file())
+            self.assertEqual(len(r_prod['row']['sha256']), 64)
+
+            r_pers = save_person_mask_feedback(img_p, mask, base_dir=fb_root / 'person_seg')
+            txt_lines = Path(r_pers['yolo_label']).read_text(encoding='utf-8').strip().splitlines()
+            self.assertGreaterEqual(len(txt_lines), 1)
+            self.assertTrue(txt_lines[0].startswith('0 '))
+
+            r_pose = save_pose_feedback(img_p, h_obj.pose, base_dir=fb_root / 'pose')
+            pose_tokens = Path(r_pose['yolo_label']).read_text(encoding='utf-8').strip().split()
+            self.assertEqual(len(pose_tokens), 5 + 17 * 3)
+            self.assertTrue(Path(r_pose['json']).is_file())
+
+            counts = get_feedback_counts(base_dir=fb_root)
+            self.assertEqual(counts['product_seg'], 1)
+            self.assertEqual(counts['person_seg'], 1)
+            self.assertEqual(counts['pose'], 1)
+
+    def test_controller_honors_nondefault_config_and_manual_overrides(self):
+        from core.controller import TryOnController, TryOnConfig
+        rgb_prod, mask_prod = _make_synth_garment(sleeveless=False)
+        person_rgb, h_obj = _make_mock_human()
+
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            p_path = tdp / 'person.png'
+            g_path = tdp / 'product.png'
+            Image.fromarray(person_rgb).save(p_path)
+            Image.fromarray(rgb_prod).save(g_path)
+
+            ctrl = TryOnController()
+            prot = np.zeros((320, 240), dtype=bool)
+            prot[10:35, 10:35] = True
+
+            cfg_a = TryOnConfig(
+                tryon_engine='classic_dip',
+                warp_method='piecewise_affine',
+                inpaint_method='telea',
+                composite_method='hard',
+                color_preserve_method='none',
+                width_scale=1.0,
+                length_scale=1.0,
+            )
+            cfg_b = TryOnConfig(
+                tryon_engine='classic_dip',
+                warp_method='tps',
+                inpaint_method='skin_aware_hybrid',
+                composite_method='multiband',
+                color_preserve_method='lab_l_bounded',
+                preserve_logo_detail=False,
+                garment_type='gile',
+                width_scale=1.15,
+                length_scale=1.10,
+            )
+
+            res_a = ctrl.run(
+                p_path, g_path, config=cfg_a,
+                pose_override=h_obj.pose,
+                person_mask_override=h_obj.worn_garment_mask,
+                product_mask_override=mask_prod,
+                user_protect_mask=prot,
+            )
+            res_b = ctrl.run(
+                p_path, g_path, config=cfg_b,
+                pose_override=h_obj.pose,
+                person_mask_override=h_obj.worn_garment_mask,
+                product_mask_override=mask_prod,
+                user_protect_mask=prot,
+            )
+            ac_b = res_b.meta['applied_config']
+            self.assertEqual(ac_b['tryon_engine'], 'classic_dip')
+            self.assertEqual(ac_b['warp_method'], 'tps')
+            self.assertEqual(ac_b['inpaint_method'], 'skin_aware_hybrid')
+            self.assertEqual(ac_b['composite_method'], 'multiband')
+            self.assertEqual(ac_b['color_preserve_method'], 'lab_l_bounded')
+            self.assertEqual(ac_b['garment_type_effective'], 'gile')
+            self.assertEqual(ac_b['wear_mode_effective'], 'layer')
+            self.assertEqual(ac_b['width_scale'], 1.15)
+            self.assertEqual(ac_b['length_scale'], 1.10)
+            self.assertTrue(all(ac_b['overrides'].values()))
+            diff = float(np.mean(np.abs(res_a.images['result'].astype(np.float32) - res_b.images['result'].astype(np.float32))))
+            self.assertGreater(diff, 0.5)
 
 
 if __name__ == '__main__':

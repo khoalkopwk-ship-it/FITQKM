@@ -15,7 +15,6 @@ from core.occlusion import build_intermediate_masks
 from core.inpainting import restore_exposed_regions
 from core.compositing import (
     composite_tryon,
-    COLOR_PRESERVE_METHODS,
     apply_color_preservation,
     detect_graphic_logo_regions,
     apply_detail_and_logo_preservation,
@@ -74,6 +73,7 @@ class TryOnController:
 
     def run(self, person_path, product_path, config: TryOnConfig | None = None,
             progress_cb=None, user_protect_mask=None, person_mask_override=None,
+            pose_override=None, product_mask_override=None,
             product_category_hint=None):
         self._cancel = False
         cfg = config or TryOnConfig()
@@ -92,15 +92,33 @@ class TryOnController:
 
         step(18, 'Phân vùng sản phẩm (Stage 2C)...')
         t0 = perf_counter()
-        prod_res = analyze_product(
-            product_path,
-            method=cfg.product_method,
-            weights=cfg.product_weights,
-            refine_unet=(cfg.product_method in ('unet', 'hybrid')),
-        )
-        prod_rgb = np.ascontiguousarray(prod_res.images['product'][:, :, :3])
-        prod_mask = prod_res.images['mask'] > 0
-        prod_alpha = prod_res.images['alpha']
+        if product_mask_override is not None:
+            prod_rgba, _ = read_image(product_path, 'RGBA')
+            prod_rgb = np.ascontiguousarray(prod_rgba[:, :, :3])
+            prod_mask = np.asarray(product_mask_override, dtype=bool)
+            if prod_mask.shape != prod_rgb.shape[:2]:
+                raise ValueError(f'Mask sản phẩm thủ công {prod_mask.shape[::-1]} không khớp ảnh sản phẩm {prod_rgb.shape[:2][::-1]}.')
+            prod_alpha = prod_mask.astype(np.uint8) * 255
+            prod_meta = {
+                'input': str(product_path),
+                'method': 'manual_override',
+                'area_fraction': round(float(prod_mask.mean()), 4),
+                'warnings': [],
+                'seconds': round(perf_counter() - t0, 4),
+            }
+            prod_mask_u8 = prod_alpha.copy()
+        else:
+            prod_res = analyze_product(
+                product_path,
+                method=cfg.product_method,
+                weights=cfg.product_weights,
+                refine_unet=(cfg.product_method in ('unet', 'hybrid')),
+            )
+            prod_rgb = np.ascontiguousarray(prod_res.images['product'][:, :, :3])
+            prod_mask = prod_res.images['mask'] > 0
+            prod_alpha = prod_res.images['alpha']
+            prod_meta = prod_res.meta
+            prod_mask_u8 = prod_res.images['mask']
         timings['product_seg'] = round(perf_counter() - t0, 4)
 
         step(34, 'Phân tích ngữ nghĩa & điểm mốc sản phẩm (Stage 3)...')
@@ -123,7 +141,12 @@ class TryOnController:
 
         step(52, 'Phân tích thân người, tư thế & kiểm tra điều kiện đầu vào (Stage 4)...')
         t0 = perf_counter()
-        human = analyze_human(person_rgb, mask_override=person_mask_override, radius=cfg.person_radius)
+        human = analyze_human(
+            person_rgb,
+            mask_override=person_mask_override,
+            radius=cfg.person_radius,
+            pose_override=pose_override,
+        )
         timings['human_analysis'] = round(perf_counter() - t0, 4)
 
         if not human.validation.is_valid:
@@ -156,7 +179,12 @@ class TryOnController:
 
         if effective_engine == 'catvton':
             smart = build_smart_agnostic_mask(
-                human, prod_analysis, wear_mode=effective_mode, user_protect_mask=user_protect_mask
+                human,
+                prod_analysis,
+                wear_mode=effective_mode,
+                user_protect_mask=user_protect_mask,
+                width_scale=cfg.width_scale,
+                length_scale=cfg.length_scale,
             )
             timings['smart_mask'] = round(perf_counter() - t0, 4)
 
@@ -200,7 +228,7 @@ class TryOnController:
                 warped['warped_rgb'],
                 warped['warped_mask'],
                 protected_mask=smart['protected_region_mask'],
-                logo_mask=warped_logo_mask if logo_info['has_logo'] else None,
+                logo_mask=warped_logo_mask if (cfg.preserve_logo_detail and logo_info['has_logo']) else None,
                 method=cfg.color_preserve_method,
                 agnostic_mask=smart['agnostic_mask'],
                 synth_cloth_mask=synth_cloth_m,
@@ -267,7 +295,7 @@ class TryOnController:
                     warped['warped_rgb'],
                     masks['new_garment_mask'],
                     protected_mask=masks['protected_region_mask'],
-                    logo_mask=warped_logo_mask if logo_info['has_logo'] else None,
+                    logo_mask=warped_logo_mask if (cfg.preserve_logo_detail and logo_info['has_logo']) else None,
                     method=cfg.color_preserve_method,
                     agnostic_mask=masks['new_garment_mask'],
                 )
@@ -279,7 +307,7 @@ class TryOnController:
             warp_diag = warped['diagnostics']
 
         t0 = perf_counter()
-        fit = assess_visual_fit(human, prod_analysis, anchors, warp_diag, masks, comp_meta, prod_res.meta)
+        fit = assess_visual_fit(human, prod_analysis, anchors, warp_diag, masks, comp_meta, prod_meta)
         timings['visual_fit'] = round(perf_counter() - t0, 4)
         timings['total'] = round(perf_counter() - t_all, 4)
 
@@ -301,7 +329,7 @@ class TryOnController:
         images = {
             'person': person_rgb,
             'product': prod_rgb,
-            'product_mask': prod_res.images['mask'],
+            'product_mask': prod_mask_u8,
             'product_semantics': garment_vis,
             'person_mask': human.worn_garment_mask.astype(np.uint8) * 255,
             'person_analysis': human_vis,
@@ -313,12 +341,40 @@ class TryOnController:
             'before_after': compare,
         }
 
+        applied_config = {
+            'tryon_engine': effective_engine,
+            'catvton_quality': cfg.catvton_quality,
+            'catvton_full_frame': bool(cfg.catvton_full_frame),
+            'catvton_steps': cfg.catvton_steps if cfg.catvton_steps is not None else (20 if cfg.catvton_quality == 'fast' else 35),
+            'catvton_seed': int(cfg.catvton_seed),
+            'product_method': 'manual_override' if product_mask_override is not None else cfg.product_method,
+            'person_radius': int(cfg.person_radius),
+            'wear_mode_requested': cfg.wear_mode,
+            'wear_mode_effective': effective_mode,
+            'garment_type_requested': cfg.garment_type or 'auto',
+            'garment_type_effective': prod_analysis.garment_type,
+            'warp_method': cfg.warp_method,
+            'inpaint_method': cfg.inpaint_method if effective_engine == 'classic_dip' else 'catvton_inpainting',
+            'composite_method': cfg.composite_method if effective_engine == 'classic_dip' else 'catvton_fidelity_postguard',
+            'color_preserve_method': cfg.color_preserve_method,
+            'preserve_logo_detail': bool(cfg.preserve_logo_detail),
+            'width_scale': float(cfg.width_scale),
+            'length_scale': float(cfg.length_scale),
+            'overrides': {
+                'pose': pose_override is not None,
+                'person_mask': person_mask_override is not None,
+                'product_mask': product_mask_override is not None,
+                'user_protect_mask': user_protect_mask is not None,
+            },
+        }
+
         meta = {
             'person_input': str(person_path),
             'product_input': str(product_path),
             'tryon_engine': effective_engine,
             'wear_mode': effective_mode,
-            'product_meta': prod_res.meta,
+            'applied_config': applied_config,
+            'product_meta': prod_meta,
             'human_meta': human.meta,
             'warp_diagnostics': warp_diag,
             'inpaint_meta': inpaint_meta,
@@ -326,7 +382,7 @@ class TryOnController:
             'ram_mb': ram_mb,
             'vram_mb': vram_mb,
             'timing_s': timings,
-            'warnings': list(human.validation.issues) + list(prod_res.meta.get('warnings', [])) + list(inpaint_meta.get('warnings', [])),
+            'warnings': list(human.validation.issues) + list(prod_meta.get('warnings', [])) + list(inpaint_meta.get('warnings', [])),
         }
 
         step(100, f'Hoàn tất thử đồ ({timings["total"]:.2f}s).')

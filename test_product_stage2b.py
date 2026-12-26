@@ -1,8 +1,8 @@
-import unittest,tempfile,csv,hashlib
+import unittest,tempfile
 from pathlib import Path
 import numpy as np
 from PIL import Image
-from product_labeler import save_label,read_rows,group_map
+from product_labeler import save_label
 from product_model import ProductUNet,letterbox,predict_product
 from train_product import load_data,augment,loss_fn,LOSS_CHOICES
 from processing import analyze_product

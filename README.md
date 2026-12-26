@@ -9,14 +9,16 @@
 
 ```text
 D:\ThuAo\
-├── desktop.py                       # Ứng dụng Desktop Native (User/Research Mode) & CLI `--tryon`
+├── desktop.py                       # Ứng dụng Desktop Native (4 Tab: Try-On, So sánh A/B Sync Zoom, Kiểm tra Người/SP) & CLI `--tryon`
 ├── processing.py                    # Dịch vụ đọc/kiểm tra ảnh, phân vùng người & phân vùng sản phẩm (6 chế độ)
 ├── upper_core.py                    # Wrapper suy luận Male Strict-Pose YOLO26s-seg (97,05% IoU)
 ├── mask_refine.py                   # Tinh chỉnh biên Narrow-band Morphology + Guided Filter (OpenCV)
 ├── product_model.py                 # Mạng ResNet18-UNet 384 (Stage 2C Champion — 99,24% IoU)
 ├── product_seg.py                   # Thuật toán cổ điển (Flood Fill, Lab, GrabCut), Refine & chấm điểm GT-free (Q)
 ├── core/
-│   ├── controller.py                # Bộ điều phối Try-On (CatVTON Offline Hybrid & Classic DIP Baseline)
+│   ├── controller.py                # Bộ điều phối Try-On (CatVTON Offline Hybrid, Classic DIP Baseline & Manual Overrides)
+│   ├── desktop_widgets.py           # Khung ảnh Sync Zoom/Pan, Lightbox, Trình sửa Mask Cọ/Đa giác & Sửa Khung xương 17 khớp
+│   ├── feedback_dataset.py          # Tích lũy dữ liệu chỉnh tay (Product/Person Mask, YOLO-Seg, YOLO-Pose) vào datasets/human_feedback/
 │   ├── garment_analysis/semantics.py# Nhận diện mù kiểu áo/tay/cổ (Gile/Tank/Short/Long) & RGB+Mask Front Neckline
 │   ├── human_analysis/body.py       # YOLO26n-pose, Input Pose Validator, Skin Sampling & Body Anchors
 │   ├── warping/
@@ -35,8 +37,9 @@ D:\ThuAo\
 ├── upper_train.py / prepare_upper_male.py
 ├── tests/test_tryon_pipeline.py, test_processing.py, test_product.py, test_product_stage2b.py
 └── reports/
-    ├── FINAL_COURSE_TECHNICAL_REPORT.md  # BÁO CÁO KỸ THUẬT TỔNG HỢP PHỤC VỤ BẢO VỆ ĐỒ ÁN CUỐI KÌ
-    └── garment_fidelity/                 # 11 báo cáo thực nghiệm, 9 biểu đồ & contact sheet đối chứng 58+ ca
+    ├── FINAL_COURSE_TECHNICAL_REPORT.md              # BÁO CÁO KỸ THUẬT TỔNG HỢP PHỤC VỤ BẢO VỆ ĐỒ ÁN CUỐI KÌ
+    ├── ORAL_DEFENSE_TEXTBOOK_AND_CATVTON_REPORT.md   # ĐỐI CHIẾU GIÁO TRÌNH C1–C7, GIẢI PHẪU CATVTON & CẨM NANG VẤN ĐÁP
+    └── garment_fidelity/                             # 11 báo cáo thực nghiệm, 9 biểu đồ & contact sheet đối chứng 58+ ca
 ```
 
 ---
@@ -59,7 +62,7 @@ D:\ThuAo\
     --product datasets\garment_fidelity_test\products\01_vest\01_vest_005.jpg `
     --out evaluation_runs
 
-# 4. Chạy toàn bộ 37 bài kiểm thử đơn vị & hồi quy
+# 4. Chạy toàn bộ 41 bài kiểm thử đơn vị & hồi quy
 & D:\ThuAo\.venv\Scripts\python.exe -m unittest -v test_product test_processing test_product_stage2b tests.test_tryon_pipeline
 ```
 
@@ -67,5 +70,6 @@ D:\ThuAo\
 
 ## 3. Tài liệu báo cáo chính
 - **Báo cáo kỹ thuật tổng hợp bảo vệ cuối kì**: [reports/FINAL_COURSE_TECHNICAL_REPORT.md](reports/FINAL_COURSE_TECHNICAL_REPORT.md)
+- **Đối chiếu giáo trình C1–C7, giải phẫu CatVTON & cẩm nang vấn đáp**: [reports/ORAL_DEFENSE_TEXTBOOK_AND_CATVTON_REPORT.md](reports/ORAL_DEFENSE_TEXTBOOK_AND_CATVTON_REPORT.md)
 - **Trạng thái dự án & tổng kết kết quả**: [PROJECT_STATUS.md](PROJECT_STATUS.md)
 - **Bộ báo cáo Garment Fidelity (Gile, Màu, Logo & 58 ca kiểm chứng)**: [reports/garment_fidelity/10_FINAL_REPORT.md](reports/garment_fidelity/10_FINAL_REPORT.md) & [reports/garment_fidelity/11_VISUAL_DEFECT_FIX_REPORT.md](reports/garment_fidelity/11_VISUAL_DEFECT_FIX_REPORT.md)

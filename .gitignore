@@ -1,11 +1,8 @@
-# Virtual environment & Python cache
+# Virtual environment, agent tools & Python cache
 .venv/
+.agents/
 __pycache__/
 *.py[cod]
 
-# Backup weights & archives exceeding GitHub 100MB file size limit
-upper_runs/train_upper_backup/weights/*.pt
-upper_runs/train_upper_male/weights/*.pt
-FITQKM_Stage2C_Input.zip.zip
+# Large pretrained weights (>100MB GitHub limit)
 models/pretrained/
-datasets/deepfashion_men_raw/

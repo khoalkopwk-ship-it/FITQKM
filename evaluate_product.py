@@ -1,5 +1,5 @@
 """All methods evaluated on identical held-out images; failed predictions score zero."""
-import argparse,csv,json,time
+import argparse,json,time
 from pathlib import Path
 import cv2,numpy as np
 from PIL import Image

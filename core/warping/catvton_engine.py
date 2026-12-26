@@ -47,7 +47,14 @@ def catvton_available() -> bool:
     )
 
 
-def build_smart_agnostic_mask(human, product_analysis, wear_mode="replace", user_protect_mask=None):
+def build_smart_agnostic_mask(
+    human,
+    product_analysis,
+    wear_mode="replace",
+    user_protect_mask=None,
+    width_scale: float = 1.0,
+    length_scale: float = 1.0,
+):
     """Build a generous VITON-style pose- & garment-aware agnostic mask for strict frontal male try-on.
 
     Returns dict with:
@@ -108,13 +115,15 @@ def build_smart_agnostic_mask(human, product_analysis, wear_mode="replace", user
     base_mask = cv2.dilate(worn.astype(np.uint8), k_dil) > 0
 
     # 3. Generous torso + shoulder envelope (kept strictly above pants/shorts to prevent lower-garment bleed!)
+    w_s = float(np.clip(width_scale, 0.85, 1.25))
+    l_s = float(np.clip(length_scale, 0.85, 1.25))
     ys_worn = np.flatnonzero(worn.any(axis=1))
     worn_hem_y = int(ys_worn.max()) if len(ys_worn) else int(round(hp_mid[1]))
     torso_env = np.zeros((h, w), dtype=np.uint8)
-    half_w = (0.74 if is_oversize else 0.66) * sh_w
-    hem_extra = (0.14 if gtype in ("blazer", "hoodie", "jacket") else 0.05) * torso_h
+    half_w = (0.74 if is_oversize else 0.66) * sh_w * w_s
+    hem_extra = ((0.14 if gtype in ("blazer", "hoodie", "jacket") else 0.05) + (l_s - 1.0) * 0.55) * torso_h
     top_y = int(np.clip(round(sh_mid[1] - 0.16 * torso_h), 0, h - 1))
-    bot_y = int(np.clip(round(max(worn_hem_y + 0.04 * torso_h, hp_mid[1] + hem_extra)), 0, h - 1))
+    bot_y = int(np.clip(round(max(worn_hem_y + (0.04 + max(0.0, l_s - 1.0) * 0.45) * torso_h, hp_mid[1] + hem_extra)), 0, h - 1))
     x0 = int(np.clip(round(sh_mid[0] - half_w), 0, w - 1))
     x1 = int(np.clip(round(sh_mid[0] + half_w), 0, w - 1))
     torso_env[top_y:bot_y, x0:x1] = 1
@@ -185,16 +194,16 @@ def build_smart_agnostic_mask(human, product_analysis, wear_mode="replace", user
         sh_top_y = int(np.clip(round(sh_mid[1] - 0.13 * torso_h), 0, h - 1))
         arm_in_y = int(np.clip(round(sh_mid[1] + 0.22 * torso_h), 0, h - 1))
         waist_y = int(np.clip(round(sh_mid[1] + 0.62 * torso_h), 0, h - 1))
-        hem_y = int(np.clip(round(max(worn_hem_y + 0.04 * torso_h, hp_mid[1] + 0.08 * torso_h)), 0, h - 1))
+        hem_y = int(np.clip(round(max(worn_hem_y + (0.04 + (l_s - 1.0) * 0.40) * torso_h, hp_mid[1] + (0.08 + (l_s - 1.0) * 0.45) * torso_h)), 0, h - 1))
         vest_poly = np.array([
-            [sh_mid[0] - 0.48 * sh_w, sh_top_y],
-            [sh_mid[0] + 0.48 * sh_w, sh_top_y],
-            [sh_mid[0] + 0.46 * sh_w, arm_in_y],
-            [sh_mid[0] + 0.54 * sh_w, waist_y],
-            [sh_mid[0] + 0.55 * sh_w, hem_y],
-            [sh_mid[0] - 0.55 * sh_w, hem_y],
-            [sh_mid[0] - 0.54 * sh_w, waist_y],
-            [sh_mid[0] - 0.46 * sh_w, arm_in_y],
+            [sh_mid[0] - 0.48 * sh_w * w_s, sh_top_y],
+            [sh_mid[0] + 0.48 * sh_w * w_s, sh_top_y],
+            [sh_mid[0] + 0.46 * sh_w * w_s, arm_in_y],
+            [sh_mid[0] + 0.54 * sh_w * w_s, waist_y],
+            [sh_mid[0] + 0.55 * sh_w * w_s, hem_y],
+            [sh_mid[0] - 0.55 * sh_w * w_s, hem_y],
+            [sh_mid[0] - 0.54 * sh_w * w_s, waist_y],
+            [sh_mid[0] - 0.46 * sh_w * w_s, arm_in_y],
         ], dtype=np.int32)
         vest_torso = np.zeros((h, w), dtype=np.uint8)
         cv2.fillPoly(vest_torso, [vest_poly], 1)

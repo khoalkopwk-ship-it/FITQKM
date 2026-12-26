@@ -462,21 +462,26 @@ def compute_body_anchors(human: HumanAnalysis, product_analysis: GarmentAnalysis
     return anchors
 
 
-def analyze_human(rgb, mask_override=None, radius=0, backend='auto'):
+def analyze_human(rgb, mask_override=None, radius=0, backend='auto', pose_override=None):
     """Full Stage 4 pipeline: Person -> YOLO26s-seg -> Mask Refinement -> Pose -> Validation -> Parsing -> Worn Garment Analysis."""
     from processing import refine
     bgr = np.ascontiguousarray(rgb[:, :, ::-1])
     h, w = rgb.shape[:2]
 
-    # 1. Pose detection & Input Condition Validation
-    pose_info = pose_model.predict(bgr)
+    # 1. Pose detection (or manual user-edited skeleton) & Input Condition Validation
+    if pose_override is not None:
+        pose_info = pose_override
+        pose_source = 'Khung xương thủ công'
+    else:
+        pose_info = pose_model.predict(bgr)
+        pose_source = 'YOLO26n-pose'
     validation = validate_person_input(pose_info, rgb.shape)
 
     # 2. Person upper-garment segmentation (YOLO26s-seg baseline) + Mask Refinement
     seg_conf = None
     if mask_override is not None:
         raw_mask = np.asarray(mask_override, dtype=bool)
-        seg_source = 'Mask đã lưu'
+        seg_source = 'Mask thủ công / đã lưu'
     else:
         from upper_core import upper
         raw_mask, seg_conf = upper.predict(bgr)
@@ -502,6 +507,7 @@ def analyze_human(rgb, mask_override=None, radius=0, backend='auto'):
         skin_lab_median=skin_lab_med,
         meta={
             'seg_source': seg_source,
+            'pose_source': pose_source,
             'seg_confidence': seg_conf,
             'refinement_backend': used_backend,
             'width': w,

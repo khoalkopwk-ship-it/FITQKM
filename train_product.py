@@ -4,7 +4,7 @@ import argparse, csv, hashlib, json, random, time
 import cv2, numpy as np, torch
 from PIL import Image, ImageOps
 from torch.nn import functional as F
-from product_model import ProductUNet, build_model, letterbox, tensor, choose_device, SIZE
+from product_model import build_model, letterbox, tensor, choose_device, SIZE
 from product_dataset import extended_metrics, dhash
 
 LOSS_CHOICES = ('bce', 'bce_dice', 'bce_dice_boundary', 'focal_tversky')

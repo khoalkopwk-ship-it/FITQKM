@@ -3,8 +3,8 @@ python product_dataset.py --input dataset/products --out dataset/product_stage2
 Ground truth: optional masks/<relative image path without extension>.png, authored independently.
 """
 from pathlib import Path
-from collections import Counter, defaultdict
-import argparse,csv,hashlib,json,time
+from collections import Counter
+import argparse,csv,hashlib,json
 import cv2
 import numpy as np
 from PIL import Image,ImageOps

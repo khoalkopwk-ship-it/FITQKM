@@ -1,5 +1,5 @@
 """Native offline product mask editor. Open originals, trace foreground, erase gaps, review and approve."""
-import argparse,csv,hashlib,json,os,tempfile
+import argparse,csv,hashlib,os
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageOps,ImageTk
 import tkinter as tk
