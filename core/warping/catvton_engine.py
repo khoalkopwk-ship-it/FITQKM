@@ -1,19 +1,23 @@
-"""Stage 5/7 Hybrid Upgrade: Offline CatVTON Engine + Smart Pose-Guided Agnostic Mask + Upper-Body ROI + DIP Post-Guard.
+"""Stage 5/7 Hybrid Upgrade: Offline CatVTON Engine + Smart Pose-Guided Agnostic Mask + DIP Post-Guard.
 
 Architecture:
 - Pretrained CatVTON (ICLR 2025, zhengchong/CatVTON mix-48k-1024, CC BY-NC-SA 4.0) built on
-  SD 1.5 Inpainting UNet + VAE + DDIMScheduler with cross-attention bypassed (SkipAttnProcessor)
-  and 16 fine-tuned self-attention (attn1) blocks (~49.6M trainable params).
+  SD 1.5 Inpainting UNet + `stabilityai/sd-vae-ft-mse` (FP32 untiled) + DDIMScheduler with
+  cross-attention bypassed (`SkipAttnProcessor`) and 16 fine-tuned self-attention (`attn1`) blocks.
 - Tailored specifically to FITQKM's strict upright frontal male scope:
   * Product cleanly segmented by ResNet18-UNet 384 (99.24% IoU) on pure white catalog canvas.
   * Person validated for strict upright frontal pose (YOLO26n-pose) & segmented by Male YOLO26s-seg (97.05% IoU).
-  * Generous Garment-Agnostic Mask adapts to garment sleeve_type (sleeveless/short/long),
-    garment_type (hoodie/blazer/gile/oversize), and wear_mode (replace vs layer).
-  * Pose-anchored Upper-Body 3:4 ROI Crop focuses 100% of diffusion resolution on head-to-mid-thigh,
-    achieving sharper logos/plaids while running ~3x faster (~12-15s) on RTX 3060 12 GB.
-  * DIP Post-Guard restores exact original pixels on face, hair, hands, and outside-mask background
-    (protected_max_abs_diff == 0).
-- 100% offline inference (`local_files_only=True`), FP16 memory-efficient (~2-3 GB VRAM).
+  * Smart Garment-Agnostic Mask adapts to garment `sleeve_type` (`sleeveless`/`short`/`long`),
+    `garment_type` (`gile`/`hoodie`/`blazer`/`oversize`), and `wear_mode` (`replace` vs `layer`):
+    - Sleeveless Layer Mode (Gile): torso-only polygon strictly inside armhole lines + explicit
+      arm/inner-sleeve lock (`arm_protect_mask`) preventing fake sleeves.
+    - Long-to-Short Replace Mode: forearm-centerline detection erases old sleeves past the wrist
+      cuff while keeping bare forearms untouched for short-sleeve/tank-top models.
+  * Default Full-Frame `768x1024` matches `mix-48k-1024` training scale (preventing ROI color/logo drift).
+  * DIP Post-Guard guarantees exact original pixels on face, hair, hands, and outside-mask regions
+    (`protected_max_abs_diff == 0`), followed by YOLO-masked Adaptive CIELAB color preservation and
+    artifact-free 3D logo/detail sharpening.
+- 100% offline inference (`local_files_only=True`), ~4.9 GB Peak VRAM on RTX 3060 12 GB.
 """
 from pathlib import Path
 from time import perf_counter

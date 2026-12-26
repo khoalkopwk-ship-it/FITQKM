@@ -28,6 +28,7 @@
 | **Giai đoạn 9** | Offline Desktop Tkinter App (User + Research Mode, Worker, Cancel, CLI) | `PASSED` | [stage_09/implementation_report.md](file:///d:/ThuAo/reports/stage_09/implementation_report.md) |
 | **Giai đoạn 10** | Full Test Plan (15 TCs + 36 unit tests), DIP Textbook Mapping & E2E Showcase | `PASSED` | [stage_10/test_plan_and_report.md](file:///d:/ThuAo/reports/stage_10/test_plan_and_report.md) |
 | **Nhiệm vụ Garment Fidelity (Gile, Màu, Logo & Regression)** | Phân tích nguyên nhân gốc, bộ test 279 SP / 837 cặp, khóa Baseline, sửa nhận diện mù Gile + Torso-Only Arm-Lock + Full-Frame CatVTON + YOLO-masked Adaptive CIELAB + Artifact-Free Logo Detail Preserve (v2) + kiểm chứng mở rộng 8+50 ca mới | `COMPLETED` | [10_FINAL_REPORT.md](file:///D:/ThuAo/reports/garment_fidelity/10_FINAL_REPORT.md) · [11_VISUAL_DEFECT_FIX_REPORT.md](file:///D:/ThuAo/reports/garment_fidelity/11_VISUAL_DEFECT_FIX_REPORT.md) |
+| **Tinh gọn Kiến trúc & Báo cáo Đồ án Cuối kì** | Dọn mã legacy (`upper_core.py`, `benchmark_product.py`), cập nhật `README.md` / `desktop.py`, kiểm thử 37/37 PASS & viết báo cáo tổng hợp chi tiết mọi tính năng phục vụ bảo vệ HCMUTE | `COMPLETED` | [FINAL_COURSE_TECHNICAL_REPORT.md](file:///D:/ThuAo/reports/FINAL_COURSE_TECHNICAL_REPORT.md) |
 
 ---
 

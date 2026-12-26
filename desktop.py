@@ -23,8 +23,8 @@ PRODUCT_METHODS = {
 }
 WEAR_MODES = {"Tự động": "auto", "Replace Mode (Thay áo)": "replace", "Layer Mode (Mặc ngoài)": "layer"}
 TRYON_ENGINES = {
-    "CatVTON AI (Nhanh ~24s)": ("catvton", "fast"),
-    "CatVTON AI (Nét cao ~40s)": ("catvton", "high"),
+    "CatVTON AI (Tối ưu ~25s)": ("catvton", "fast"),
+    "CatVTON AI (Nét cao ~45s)": ("catvton", "high"),
     "Classic DIP (Baseline ~1.5s)": ("classic_dip", "fast"),
 }
 GARMENT_TYPES = {
@@ -149,7 +149,7 @@ class App(tk.Tk):
 
         ttk.Label(bar1, text="Engine:").pack(side="left", padx=(6, 2))
         self.engine_cb = ttk.Combobox(bar1, values=list(TRYON_ENGINES), state="readonly", width=25)
-        self.engine_cb.set("CatVTON AI (Nhanh ~24s)")
+        self.engine_cb.set("CatVTON AI (Tối ưu ~25s)")
         self.engine_cb.pack(side="left", padx=(0, 6))
         self.controls.append((self.engine_cb, "readonly"))
 
