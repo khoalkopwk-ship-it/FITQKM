@@ -147,21 +147,36 @@ def apply_color_preservation(
     lab_src = rgb_to_lab_d65(warped_prod_rgb)
     lab_res = rgb_to_lab_d65(result_rgb)
 
-    # Check if garment is solid/plain vs highly multi-colored/patterned (plaid/floral)
+    # Check if garment is solid/plain vs highly multi-colored/patterned (plaid/floral).
+    # Use robust IQR alongside std so solid dark/charcoal fabrics with studio shadows/folds
+    # (e.g. dark gray cotton tee with bright highlights) are NOT misclassified as multi-color patterns!
     src_ab_std = float(np.mean(np.std(lab_src[src_core, 1:], axis=0)))
     src_l_std = float(np.std(lab_src[src_core, 0]))
-    is_solid_like = (src_ab_std < 9.5 and src_l_std < 18.0)
+    src_ab_iqr = float(np.mean(np.percentile(lab_src[src_core, 1:], 75, axis=0) - np.percentile(lab_src[src_core, 1:], 25, axis=0)))
+    src_l_iqr = float(np.percentile(lab_src[src_core, 0], 75) - np.percentile(lab_src[src_core, 0], 25))
+    is_solid_like = (src_ab_std < 9.5 and src_l_std < 18.0) or (src_ab_std < 6.0 and src_ab_iqr < 5.0 and src_l_iqr < 22.0)
 
     med_src = np.median(lab_src[src_core], axis=0)  # [L, a, b]
     med_res = np.median(lab_res[res_core], axis=0)  # [L, a, b]
     drift_de00 = float(ciede2000(med_src, med_res))
 
-    # Smooth boundary feather strictly inside cloth_m, zero on protected & zero on logo interior
-    apply_region = cloth_m & (~logo_m if logo_m.any() else True)
+    # Smooth boundary feather strictly inside cloth_m, zero on protected & zero on 3D logo interior
+    logo_protect = logo_m.copy()
+    if is_solid_like and logo_m.any():
+        # Protect CatVTON's ACTUAL 3D rendered high-contrast logo/text pixels (even if slightly shifted vs 2D warp!)
+        k_lwin = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41))
+        logo_search = cv2.dilate(logo_m.astype(np.uint8), k_lwin) > 0
+        d_gen = np.linalg.norm(lab_res - med_res.reshape(1, 1, 3), axis=2)
+        gen_logo_3d = cloth_m & logo_search & (d_gen > 18.0)
+        if gen_logo_3d.any():
+            gen_logo_3d = cv2.dilate(gen_logo_3d.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+            logo_protect = logo_m | gen_logo_3d
+
+    apply_region = cloth_m & (~logo_protect if logo_protect.any() else True)
     feather = cv2.GaussianBlur(apply_region.astype(np.float32), (9, 9), 2.2)
     feather = np.where(cloth_m & ~prot, np.clip(feather, 0.0, 1.0), 0.0)
-    if logo_m.any():
-        logo_soft = cv2.GaussianBlur(logo_m.astype(np.float32), (5, 5), 1.4)
+    if logo_protect.any():
+        logo_soft = cv2.GaussianBlur(logo_protect.astype(np.float32), (5, 5), 1.4)
         feather = feather * (1.0 - np.clip(logo_soft, 0.0, 1.0))
 
     out_lab = lab_res.copy()

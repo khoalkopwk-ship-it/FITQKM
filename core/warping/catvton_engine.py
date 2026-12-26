@@ -323,6 +323,13 @@ def _prepare_clean_product_canvas(product_rgb: np.ndarray, product_mask: np.ndar
     x0, x1 = int(xs.min()), int(xs.max()) + 1
     crop_rgb = product_rgb[y0:y1, x0:x1].copy()
     crop_m = product_mask[y0:y1, x0:x1]
+    # Lift crushed digital pure-black (#000000) mockups into photographed dark-cotton VAE distribution
+    # (prevents SD-VAE from hallucinating fuzzy brown mohair texture; Adaptive CIELAB restores true black after!)
+    if crop_m.any():
+        med_val = float(np.median(crop_rgb[crop_m]))
+        if med_val < 14.0:
+            fg = crop_rgb[crop_m].astype(np.float32)
+            crop_rgb[crop_m] = np.rint(np.clip(fg * 0.90 + 22.0, 0, 255)).astype(np.uint8)
     # Keep pure white 255 catalog canvas matching CatVTON mix-48k-1024 training distribution
     crop_rgb[~crop_m] = 255
 
