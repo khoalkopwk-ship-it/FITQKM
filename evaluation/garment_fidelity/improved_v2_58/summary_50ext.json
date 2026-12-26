@@ -1,0 +1,14 @@
+{
+  "total_ext": 50,
+  "pass_count": 33,
+  "pass_rate": 0.66,
+  "de2000_swatch_median": 3.662,
+  "de2000_swatch_p90": 9.049,
+  "zero_protected_diff_rate": 1.0,
+  "blind_2d_paste_count": 3,
+  "in_place_3d_sharpen_count": 59,
+  "long_to_short_cases": 25,
+  "long_to_short_forearm_cloth_mean": 0.086,
+  "warm_median_s": 30.2,
+  "peak_vram_mb": 4942.0
+}

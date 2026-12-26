@@ -86,8 +86,8 @@ def _largest_contour(mask):
     return np.stack([xs, ys], axis=1).astype(np.float32)
 
 
-def _infer_geometry_type(mask):
-    """Infer sleeve_type and rough garment_type from silhouette width profile & convexity."""
+def _infer_geometry_type(mask, rgb=None):
+    """Infer sleeve_type and garment_type from silhouette geometry + interior RGB seam/placket cues."""
     ys, xs = np.nonzero(mask)
     y0, y1 = int(ys.min()), int(ys.max())
     x0, x1 = int(xs.min()), int(xs.max())
@@ -101,40 +101,127 @@ def _infer_geometry_type(mask):
     rights = np.where(row_has, bw - 1 - sub[:, ::-1].argmax(axis=1), bw // 2)
     widths = (rights - lefts + 1).astype(np.float32) / bw
 
+    w10 = float(np.median(widths[int(0.06 * bh):max(int(0.06 * bh) + 1, int(0.14 * bh))]))
+    w25 = float(np.median(widths[int(0.20 * bh):max(int(0.20 * bh) + 1, int(0.32 * bh))]))
+    armhole_slope = w25 - w10
     upper_w = float(np.percentile(widths[int(0.18 * bh):max(int(0.18 * bh) + 1, int(0.45 * bh))], 90))
     mid_w = float(np.median(widths[int(0.55 * bh):max(int(0.55 * bh) + 1, int(0.85 * bh))]))
     lower_outer_density = float(sub[int(0.60 * bh):int(0.92 * bh), :int(0.16 * bw)].mean() +
                                 sub[int(0.60 * bh):int(0.92 * bh), int(0.84 * bw):].mean()) * 0.5
     top_center_dip = float(sub[:int(0.18 * bh), int(0.38 * bw):int(0.62 * bw)].mean())
+    bot_notch = float(sub[int(0.90 * bh):, int(0.44 * bw):int(0.56 * bw)].mean())
 
-    # Detect armpit separation (background gap between sleeves and lower torso in 45%-80% height)
-    mid_rows = sub[int(0.48 * bh):int(0.82 * bh)]
+    # Outer column hem drop: short-sleeve garments end around 38%..55% height in outer 18% strips
+    hem_cols = np.array([np.flatnonzero(sub[:, c])[-1] / bh if sub[:, c].any() else 0.0 for c in range(bw)])
+    hem_outer = 0.5 * (
+        float(np.median(hem_cols[:max(1, int(0.18 * bw))]))
+        + float(np.median(hem_cols[min(bw - 1, int(0.82 * bw)):]))
+    )
+
+    # Detect armpit separation (background gap between sleeves and lower torso in 45%-82% height)
+    mid_rows = sub[int(0.45 * bh):int(0.82 * bh)]
     runs = []
     for row in mid_rows[::max(1, len(mid_rows) // 25)]:
         changes = np.diff(np.concatenate([[0], row.astype(np.int8), [0]]))
         runs.append(int((changes == 1).sum()))
     multi_part_frac = float(np.mean([r >= 2 for r in runs])) if runs else 0.0
 
-    # Sleeveless (gile / tank top): narrow aspect ratio, upper width not much wider than torso, no outer sleeve mass
-    if aspect < 0.78 and upper_w < 1.18 * max(mid_w, 0.35) and multi_part_frac < 0.15 and lower_outer_density < 0.05:
+    # RGB interior cues: tucked long-sleeve vertical crease (seam_ratio) & center button/zipper placket (placket_ratio)
+    seam_ratio = 1.5
+    placket_ratio = 1.0
+    vneck_depth_frac = 0.0
+    if rgb is not None and rgb.shape[:2] == mask.shape:
+        sub_rgb = rgb[y0:y1 + 1, x0:x1 + 1]
+        gray = cv2.cvtColor(sub_rgb, cv2.COLOR_RGB2GRAY).astype(np.float32)
+        # Mask out outer silhouette boundary so seam_ratio only measures INTERIOR sleeve-torso folds!
+        er_m = cv2.erode(sub.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
+        gx = np.abs(cv2.Sobel(gray, cv2.CV_32F, 1, 0, ksize=3)) * er_m.astype(np.float32)
+        yA, yB = int(0.35 * bh), max(int(0.35 * bh) + 1, int(0.82 * bh))
+        seam_l = gx[yA:yB, int(0.14 * bw):max(int(0.14 * bw) + 1, int(0.30 * bw))]
+        seam_r = gx[yA:yB, int(0.70 * bw):max(int(0.70 * bw) + 1, int(0.86 * bw))]
+        mid_g = gx[yA:yB, int(0.35 * bw):max(int(0.35 * bw) + 1, int(0.65 * bw))]
+        if seam_l.size and seam_r.size and mid_g.size:
+            seam_line = 0.5 * (float(seam_l.mean(axis=0).max()) + float(seam_r.mean(axis=0).max()))
+            seam_ratio = seam_line / (float(mid_g.mean()) + 1.0)
+        cen_g = gx[int(0.35 * bh):max(int(0.35 * bh) + 1, int(0.85 * bh)), int(0.45 * bw):max(int(0.45 * bw) + 1, int(0.55 * bw))]
+        side_g = gx[int(0.35 * bh):max(int(0.35 * bh) + 1, int(0.85 * bh)), int(0.28 * bw):max(int(0.28 * bw) + 1, int(0.42 * bw))]
+        if cen_g.size and side_g.size:
+            placket_ratio = float(cen_g.mean(axis=0).max()) / (float(side_g.mean()) + 1.0)
+        # Measure interior V-neck/lining depth in top-center [0..0.46*bh, 0.42..0.58*bw] vs chest fabric
+        sub_lab = cv2.cvtColor(sub_rgb.astype(np.float32) / 255.0, cv2.COLOR_RGB2LAB)
+        chest_m = sub[int(0.48 * bh):max(int(0.48 * bh) + 1, int(0.70 * bh)), int(0.32 * bw):max(int(0.32 * bw) + 1, int(0.68 * bw))]
+        if chest_m.any():
+            chest_lab = np.median(sub_lab[int(0.48 * bh):max(int(0.48 * bh) + 1, int(0.70 * bh)), int(0.32 * bw):max(int(0.32 * bw) + 1, int(0.68 * bw))][chest_m], axis=0)
+            col_lab = sub_lab[:max(4, int(0.46 * bh)), int(0.42 * bw):max(int(0.42 * bw) + 1, int(0.58 * bw))]
+            col_m = sub[:max(4, int(0.46 * bh)), int(0.42 * bw):max(int(0.42 * bw) + 1, int(0.58 * bw))]
+            row_diff = np.linalg.norm(col_lab - chest_lab.reshape(1, 1, 3), axis=2)
+            # A row belongs to the collar/V-opening if >45% of central pixels are background OR strongly differ from chest fabric
+            open_rows = ((~col_m) | (row_diff > 10.0)).mean(axis=1) > 0.45
+            if open_rows.any():
+                # Contiguous depth from top
+                v_end = 0
+                for idx_r, is_open in enumerate(open_rows):
+                    if is_open:
+                        v_end = idx_r
+                    elif idx_r > int(0.06 * bh):
+                        break
+                vneck_depth_frac = float(v_end / max(1, bh))
+
+    # Physics-based 3-way sleeve classification:
+    # 1. Short-sleeve: protruding upper sleeves (upper_w > 1.18*mid_w) ending before lower half
+    is_short = (
+        (upper_w > 1.18 * max(mid_w, 0.35))
+        and (hem_outer < 0.74)
+        and (lower_outer_density < 0.18)
+        and (multi_part_frac < 0.25)
+    )
+    # 2. Sleeveless (gile / tank top): compact aspect, no sleeve-torso gap, armhole carves inward or flat
+    #    (armhole_slope = w25 - w10 <= 0.065 vs +0.13..+0.40 on long sleeves), and no tucked long-sleeve vertical seam
+    is_sleeveless = (
+        (not is_short)
+        and (aspect <= 0.80)
+        and (multi_part_frac < 0.14)
+        and (armhole_slope <= 0.065)
+        and (seam_ratio < 3.0)
+        and (upper_w <= 1.18 * max(mid_w, 0.35))
+    )
+
+    if is_sleeveless:
         sleeve_type = 'sleeveless'
-        garment_type = 'gile' if top_center_dip < 0.50 else 'tank_top'
-        neckline_type = 'gile_open' if top_center_dip < 0.50 else 'crew'
-        wear_mode = 'layer' if garment_type == 'gile' else 'replace'
-    elif multi_part_frac >= 0.25 or lower_outer_density >= 0.12:
-        sleeve_type = 'long'
-        garment_type = 'tshirt_long'
+        has_gile_structure = (
+            (bot_notch < 0.72)
+            or (placket_ratio >= 1.35)
+            or (top_center_dip < 0.55)
+            or (vneck_depth_frac >= 0.18)
+        )
+        if has_gile_structure:
+            garment_type = 'gile'
+            neckline_type = 'zip_open' if (placket_ratio >= 1.65 and vneck_depth_frac < 0.16) else 'gile_open'
+            wear_mode = 'layer'
+        else:
+            garment_type = 'tank_top'
+            neckline_type = 'crew'
+            wear_mode = 'replace'
+    elif is_short:
+        sleeve_type = 'short'
+        garment_type = 'tshirt_short'
         neckline_type = 'crew'
         wear_mode = 'replace'
     else:
-        sleeve_type = 'short'
-        garment_type = 'tshirt_short'
+        sleeve_type = 'long'
+        garment_type = 'tshirt_long'
         neckline_type = 'crew'
         wear_mode = 'replace'
 
     return garment_type, sleeve_type, neckline_type, wear_mode, {
         'aspect_ratio': round(aspect, 3),
         'upper_to_mid_width': round(upper_w / max(0.1, mid_w), 3),
+        'armhole_slope': round(armhole_slope, 3),
+        'seam_ratio': round(seam_ratio, 3),
+        'placket_ratio': round(placket_ratio, 3),
+        'vneck_depth_frac': round(vneck_depth_frac, 3),
+        'bot_notch_fill': round(bot_notch, 3),
+        'hem_outer_frac': round(hem_outer, 3),
         'multi_part_frac': round(multi_part_frac, 3),
         'lower_outer_density': round(lower_outer_density, 3),
         'top_center_fill': round(top_center_dip, 3),
@@ -339,8 +426,8 @@ def analyze_garment(rgb, mask, category_hint=None, garment_type=None, sleeve_typ
     x0, y0, x1, y1 = bbox
     bh, bw = max(1, y1 - y0 + 1), max(1, x1 - x0 + 1)
 
-    # 1. Infer or apply garment schema
-    g_auto, s_auto, n_auto, w_auto, geom_diag = _infer_geometry_type(m)
+    # 1. Infer or apply garment schema (using both silhouette mask and RGB interior cues)
+    g_auto, s_auto, n_auto, w_auto, geom_diag = _infer_geometry_type(m, rgb=rgb)
     if category_hint and category_hint in CATEGORY_TO_TYPE:
         g_hint, s_hint, n_hint, w_hint = CATEGORY_TO_TYPE[category_hint]
         g_auto, s_auto, n_auto, w_auto = g_hint, s_hint, n_hint, w_hint
@@ -380,6 +467,16 @@ def analyze_garment(rgb, mask, category_hint=None, garment_type=None, sleeve_typ
     )
     if neckline_type is None:
         n_type = inferred_neck
+
+    # Promote sleeveless V-neck knit/structured vest detected by RGB neckline analysis from tank_top -> gile (layer)
+    if s_type == 'sleeveless' and garment_type is None and g_type == 'tank_top':
+        front_depth_ratio = (front_bot[1] - y0) / max(1.0, float(bh))
+        if n_type == 'v_neck' or front_depth_ratio >= 0.21:
+            g_type = 'gile'
+            if neckline_type is None:
+                n_type = 'gile_open'
+            if wear_mode is None:
+                w_mode = 'layer'
 
     landmarks['neck_center'] = front_bot
     landmarks['neck_front_bottom'] = front_bot

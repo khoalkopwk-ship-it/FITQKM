@@ -10,8 +10,16 @@ from core.human_analysis import validate_person_input, compute_body_anchors, Hum
 from core.warping import CoordTransform, WARP_METHODS, warp_garment, build_smart_agnostic_mask
 from core.occlusion import build_intermediate_masks
 from core.inpainting import INPAINT_METHODS, restore_exposed_regions
-from core.compositing import COMPOSITE_METHODS, composite_tryon
+from core.compositing import (
+    COMPOSITE_METHODS,
+    COLOR_PRESERVE_METHODS,
+    composite_tryon,
+    apply_color_preservation,
+    detect_graphic_logo_regions,
+    apply_detail_and_logo_preservation,
+)
 from core.evaluation import assess_visual_fit
+from core.evaluation.fidelity_metrics import ciede2000, rgb_to_lab_d65
 
 
 def _make_synth_garment(h=240, w=240, sleeveless=False):
@@ -200,6 +208,86 @@ class Stage3To9Tests(unittest.TestCase):
         ag_lay = build_smart_agnostic_mask(human, p_an, wear_mode='layer')
         self.assertTrue(ag_lay['inner_garment_keep_mask'].any())
         self.assertFalse((ag_lay['agnostic_mask'] & ag_lay['inner_garment_keep_mask']).any())
+
+    def test_garment_fidelity_blind_gile_and_sleeveless_arm_lock(self):
+        # 1. Blind gile recognition (NO category_hint!) must detect sleeveless + gile + layer
+        rgb_g, mask_g = _make_synth_garment(sleeveless=True)
+        an_blind = analyze_garment(rgb_g, mask_g, category_hint=None)
+        self.assertEqual(an_blind.sleeve_type, 'sleeveless')
+        self.assertEqual(an_blind.garment_type, 'gile')
+        self.assertEqual(an_blind.wear_mode, 'layer')
+
+        # 2. Sleeveless Layer Mode agnostic mask MUST strictly protect outer arms & inner shirt sleeves
+        h_rgb, human = _make_mock_human()
+        ag_gile = build_smart_agnostic_mask(human, an_blind, wear_mode='layer')
+        self.assertTrue(ag_gile['arm_protect_mask'].any())
+        self.assertFalse((ag_gile['agnostic_mask'] & ag_gile['arm_protect_mask']).any())
+        self.assertFalse((ag_gile['agnostic_mask'] & ag_gile['protected_region_mask']).any())
+        # Verify inner shirt sleeves on viewer left/right (x < 70 or x > 170) have 0% overlap with agnostic_mask
+        outer_sleeves = human.worn_garment_mask.copy()
+        outer_sleeves[:, 74:166] = False
+        self.assertEqual(int((ag_gile['agnostic_mask'] & outer_sleeves).sum()), 0)
+
+    def test_garment_fidelity_color_and_logo_preservation(self):
+        # 1. Exact CIEDE2000 sanity: identical = 0, black vs beige > 30
+        lab_blk = np.array([[5.0, 0.0, 0.0]], dtype=np.float32)
+        lab_bei = np.array([[52.0, 8.0, 18.0]], dtype=np.float32)
+        self.assertAlmostEqual(float(ciede2000(lab_blk, lab_blk)[0]), 0.0, places=4)
+        self.assertGreater(float(ciede2000(lab_blk, lab_bei)[0]), 30.0)
+
+        # 2. All 5 color preservation methods fix black->brown drift with protected_max_abs_diff == 0
+        h, w = 200, 200
+        src = np.full((h, w, 3), 240, np.uint8)
+        m = np.zeros((h, w), dtype=bool)
+        m[40:160, 50:150] = True
+        src[m] = [18, 18, 20]  # true black tee
+        drifted = src.copy()
+        drifted[m] = [142, 114, 92]  # drifted beige/brown
+        prot = np.zeros((h, w), dtype=bool)
+        prot[:30, :] = True
+
+        for cm in COLOR_PRESERVE_METHODS:
+            out, meta = apply_color_preservation(drifted, src, m, protected_mask=prot, method=cm, agnostic_mask=m)
+            self.assertTrue(np.array_equal(out[prot], drifted[prot]), cm)
+            if cm != 'none':
+                de_after = float(ciede2000(
+                    np.median(rgb_to_lab_d65(src)[m], axis=0),
+                    np.median(rgb_to_lab_d65(out)[m], axis=0),
+                ))
+                self.assertLess(de_after, 6.0, f'{cm} failed to reduce drift: {de_after}')
+
+        # 3. Localized logo detection works on chest emblem and SKIPS all-over plaid
+        src_logo = src.copy()
+        src_logo[78:94, 86:114] = [245, 245, 245]  # compact chest logo emblem (~3.7% area)
+        info_logo = detect_graphic_logo_regions(src_logo, m)
+        self.assertTrue(info_logo['has_logo'])
+        self.assertFalse(info_logo['is_allover_pattern'])
+
+        # Restoring dropped compact chest logo recovers white graphic (inside safe cloth & opaque alpha)
+        out_det, dmeta = apply_detail_and_logo_preservation(
+            src, src_logo, info_logo['logo_mask'], protected_mask=prot, agnostic_mask=m,
+            synth_cloth_mask=m, warped_alpha=m.astype(np.uint8) * 255,
+        )
+        self.assertTrue(dmeta['applied'])
+        self.assertGreater(float(out_det[82:90, 90:110].mean()), 130.0)
+
+        # When CatVTON already rendered the logo, Regime A sharpens in-place WITHOUT 2D ghost pasting!
+        out_3d, dmeta_3d = apply_detail_and_logo_preservation(
+            src_logo, src_logo, info_logo['logo_mask'], protected_mask=prot, agnostic_mask=m,
+            synth_cloth_mask=m, warped_alpha=m.astype(np.uint8) * 255,
+        )
+        self.assertEqual(dmeta_3d['components_fused'], 0)
+        self.assertGreaterEqual(dmeta_3d['components_sharpened'], 1)
+
+        # All-over plaid (high-contrast grid covering >50% of garment) must be skipped!
+        src_plaid = src.copy()
+        for r in range(40, 160, 10):
+            src_plaid[r:r + 5, 50:150] = [210, 30, 30]
+        for c in range(50, 150, 10):
+            src_plaid[40:160, c:c + 5] = [240, 240, 240]
+        info_plaid = detect_graphic_logo_regions(src_plaid, m)
+        self.assertFalse(info_plaid['has_logo'])
+        self.assertTrue(info_plaid['is_allover_pattern'])
 
 
 if __name__ == '__main__':

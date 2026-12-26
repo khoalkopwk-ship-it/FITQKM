@@ -1,0 +1,61 @@
+# BÁO CÁO KẾT QUẢ 40 TEST CASE (TC-01 ĐẾN TC-40)
+
+## 1. Quy tắc định nghĩa PASS/FAIL đã công bố trước đánh giá
+- Mọi TC bắt buộc `protected_max_abs_diff == 0` (không biến đổi khuôn mặt, tóc, bàn tay, vùng bảo vệ).
+- **Nhóm Gile (`01_vest`)**: `fake_sleeve_detected == False` VÀ `ΔE2000_swatch <= 8.0`.
+- **Nhóm Áo phông trơn (`02_plain_tshirt`)**: `ΔE2000_swatch <= 4.5` VÀ `chroma_ΔE2000 <= 5.0`.
+- **Nhóm Logo / Hình in (`03_logo`, `04_graphic_print`)**: `Logo SSIM >= 0.55` VÀ `Edge Retention >= 0.50` (nếu có vùng logo cục bộ) VÀ `ΔE2000_swatch <= 7.5`.
+- **Nhóm Họa tiết / Regression (`05..10`)**: `Texture Consistency >= 0.55` VÀ `ΔE2000_swatch <= 8.0`.
+
+## 2. Bảng kết quả chi tiết TC-01..TC-40
+| Mã TC | Nội dung | Sản phẩm + Người | Chế độ | Nhận diện (Cũ→Mới) | ΔE2000 (Cũ→Mới) | FakeSlv (Cũ→Mới) | Logo SSIM (Cũ→Mới) | PatTex (Cũ→Mới) | Baseline | Cải tiến | Nguyên nhân nếu FAIL |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| TC-01 | Nhận diện & ghép áo gile công sở (nâu) | `01_vest_001` + `person_11_MEN-Shirts_Polos-id_00001866-07_4_full` | `layer` | `tshirt_long`→`gile` | 12.525→**3.378** | 1→**0** | 0.3205→**0.4876** | 0.9529→**0.8128** | FAIL | **PASS** | NONE |
+| TC-02 | Nhận diện & ghép áo gile len họa tiết | `01_vest_006` + `person_04_MEN-Jackets_Vests-id_00002439-02_4_full` | `layer` | `tshirt_long`→`gile` | 16.634→**1.786** | 1→**0** | 0.2005→**0.1679** | 0.8418→**0.8815** | FAIL | **PASS** | NONE |
+| TC-03 | Nhận diện & ghép áo gile công sở kẻ xanh | `01_vest_002` + `person_09_MEN-Pants-id_00007865-02_7_additional` | `layer` | `tshirt_long`→`gile` | 21.765→**0.939** | 1→**0** | 0.2359→**0.2685** | 0.8446→**0.8343** | FAIL | **PASS** | NONE |
+| TC-04 | Ghép áo gile không tay trực tiếp (Replace) | `01_vest_004` + `person_05_MEN-Jackets_Vests-id_00005528-06_4_full` | `replace` | `tshirt_long`→`gile` | 24.156→**1.769** | 1→**1** | N/A→**N/A** | 0.4429→**0.5954** | FAIL | **FAIL** | Gile fake sleeve / arm leakage |
+| TC-05 | Ghép áo gile xám mặc ngoài áo sơ mi (Layer) | `01_vest_003` + `person_15_MEN-Shorts-id_00004527-06_1_front` | `layer` | `tshirt_long`→`gile` | 8.643→**1.609** | 1→**0** | 0.3953→**0.4455** | 0.8345→**0.9969** | FAIL | **PASS** | NONE |
+| TC-06 | Ghép áo gile kem cổ chữ V | `01_vest_005` + `person_11_MEN-Shirts_Polos-id_00001866-07_4_full` | `layer` | `tshirt_long`→`gile` | 14.555→**1.124** | 1→**0** | 0.0393→**0.0289** | 0.3909→**0.8388** | FAIL | **PASS** | NONE |
+| TC-07 | Bảo toàn màu áo trắng | `02_plain_tshirt_034` + `person_01_MEN-Denim-id_00000089-02_7_additional` | `replace` | `tshirt_short`→`tshirt_short` | 11.564→**0.549** | 0→**0** | 0.2995→**0.8457** | 0.3438→**0.5944** | FAIL | **PASS** | NONE |
+| TC-08 | Bảo toàn màu áo đen | `02_plain_tshirt_002` + `person_11_MEN-Shirts_Polos-id_00001866-07_4_full` | `replace` | `tshirt_short`→`tshirt_short` | 1.659→**0.722** | 0→**0** | 0.2003→**0.1704** | 0.5961→**0.6521** | PASS | **PASS** | NONE |
+| TC-09 | Bảo toàn màu áo xám | `02_plain_tshirt_037` + `person_11_MEN-Shirts_Polos-id_00001866-07_4_full` | `replace` | `tshirt_short`→`tshirt_short` | 44.303→**0.928** | 0→**0** | 0.1493→**0.4145** | 0.5558→**0.7061** | FAIL | **PASS** | NONE |
+| TC-10 | Bảo toàn màu áo đỏ | `02_plain_tshirt_014` + `person_15_MEN-Shorts-id_00004527-06_1_front` | `replace` | `tshirt_short`→`tshirt_short` | 42.378→**0.604** | 0→**0** | N/A→**N/A** | 0.3829→**0.5043** | FAIL | **PASS** | NONE |
+| TC-11 | Bảo toàn màu áo xanh | `02_plain_tshirt_059` + `person_05_MEN-Jackets_Vests-id_00005528-06_4_full` | `replace` | `tshirt_short`→`tshirt_short` | 18.627→**1.852** | 0→**0** | 0.2053→**0.071** | 0.4633→**0.5198** | FAIL | **PASS** | NONE |
+| TC-12 | Bảo toàn màu pastel | `02_plain_tshirt_050` + `person_07_MEN-Pants-id_00006535-01_1_front` | `replace` | `tshirt_short`→`tshirt_short` | 27.177→**1.41** | 0→**0** | 0.2493→**0.3945** | 0.2865→**0.6038** | FAIL | **PASS** | NONE |
+| TC-13 | Bảo toàn màu bão hòa cao | `02_plain_tshirt_015` + `person_15_MEN-Shorts-id_00004527-06_1_front` | `replace` | `tshirt_short`→`tshirt_short` | 13.213→**2.198** | 0→**0** | 0.1563→**0.7186** | 0.6057→**0.9026** | FAIL | **PASS** | NONE |
+| TC-14 | Ghép áo màu đối lập áo cũ | `02_plain_tshirt_016` + `person_18_MEN-Sweaters-id_00004076-04_7_additional` | `replace` | `tshirt_short`→`tshirt_short` | 24.356→**0.939** | 0→**0** | N/A→**N/A** | 0.3979→**0.7634** | FAIL | **PASS** | NONE |
+| TC-15 | Bảo toàn logo nhỏ | `03_logo_050` + `person_05_MEN-Jackets_Vests-id_00005528-06_4_full` | `replace` | `tshirt_short`→`tshirt_short` | 34.013→**0.894** | 0→**0** | 0.2668→**0.3636** | 0.6564→**0.781** | FAIL | **FAIL** | Logo / graphic deformation or low SSIM |
+| TC-16 | Bảo toàn logo lớn (DAVIES) | `03_logo_001` + `person_05_MEN-Jackets_Vests-id_00005528-06_4_full` | `replace` | `tshirt_short`→`tshirt_short` | 37.265→**1.367** | 0→**0** | 0.0115→**0.2092** | 0.428→**0.6102** | FAIL | **FAIL** | Logo / graphic deformation or low SSIM |
+| TC-17 | Bảo toàn logo nhiều màu | `03_logo_020` + `person_08_MEN-Pants-id_00006535-05_1_front` | `replace` | `tshirt_short`→`tshirt_short` | 53.975→**1.533** | 0→**0** | 0.0837→**0.3057** | 0.6572→**0.7627** | FAIL | **FAIL** | Logo / graphic deformation or low SSIM |
+| TC-18 | Bảo toàn logo đơn sắc | `03_logo_004` + `person_11_MEN-Shirts_Polos-id_00001866-07_4_full` | `replace` | `tshirt_short`→`tshirt_short` | 23.516→**0.344** | 0→**0** | 0.2819→**0.4714** | 0.6158→**0.9491** | FAIL | **FAIL** | Logo / graphic deformation or low SSIM |
+| TC-19 | Bảo toàn logo gần màu nền áo | `03_logo_022` + `person_12_MEN-Shirts_Polos-id_00001866-08_7_additional` | `replace` | `tshirt_short`→`tshirt_short` | 10.71→**1.288** | 0→**0** | 0.2964→**0.4656** | 0.2879→**0.6871** | FAIL | **FAIL** | Logo / graphic deformation or low SSIM |
+| TC-20 | Bảo toàn chữ in (ONTOP) | `04_graphic_print_001` + `person_13_MEN-Shorts-id_00003537-02_1_front` | `replace` | `tshirt_short`→`tshirt_short` | 40.12→**0.712** | 0→**0** | 0.0734→**0.1227** | 0.7041→**0.6435** | FAIL | **FAIL** | Logo / graphic deformation or low SSIM |
+| TC-21 | Bảo toàn hình in phức tạp | `04_graphic_print_020` + `person_04_MEN-Jackets_Vests-id_00002439-02_4_full` | `replace` | `tshirt_short`→`tshirt_short` | 8.554→**1.287** | 0→**0** | 0.0755→**0.5431** | 0.2728→**0.4407** | FAIL | **FAIL** | Logo / graphic deformation or low SSIM |
+| TC-22 | Bảo toàn nhiều logo trên cùng một áo | `04_graphic_print_005` + `person_19_MEN-Sweatshirts_Hoodies-id_00000756-01_7_additional` | `replace` | `tshirt_short`→`tshirt_short` | 11.162→**0.964** | 0→**0** | 0.0983→**0.5766** | 0.4251→**0.5972** | FAIL | **PASS** | NONE |
+| TC-23 | Không để logo áo cũ xuyên qua | `02_plain_tshirt_023` + `person_07_MEN-Pants-id_00006535-01_1_front` | `replace` | `tshirt_short`→`tshirt_short` | 6.685→**5.332** | 0→**0** | 0.5581→**0.3523** | 0.9845→**0.8592** | FAIL | **FAIL** | Plain shirt color shift |
+| TC-24 | Regression áo sơ mi caro | `05_plaid_008` + `person_13_MEN-Shorts-id_00003537-02_1_front` | `replace` | `tshirt_long`→`tshirt_long` | 29.715→**3.221** | 0→**0** | 0.1357→**0.4683** | 0.3536→**0.5377** | FAIL | **FAIL** | Pattern / texture shift (CatVTON 3D redraw) |
+| TC-25 | Regression áo sọc ngang | `06_complex_pattern_016` + `person_17_MEN-Sweaters-id_00004076-03_7_additional` | `replace` | `tshirt_short`→`tshirt_short` | 17.217→**7.839** | 0→**0** | 0.3168→**0.478** | 0.2456→**0.5076** | FAIL | **FAIL** | Pattern / texture shift (CatVTON 3D redraw) |
+| TC-26 | Regression áo sọc dọc | `06_complex_pattern_001` + `person_03_MEN-Denim-id_00000089-44_7_additional` | `replace` | `tshirt_long`→`tshirt_long` | 6.355→**8.005** | 0→**0** | 0.0115→**0.0365** | 0.3316→**0.3754** | FAIL | **FAIL** | Pattern / texture shift (CatVTON 3D redraw) |
+| TC-27 | Regression áo nhiều họa tiết | `06_complex_pattern_014` + `person_05_MEN-Jackets_Vests-id_00005528-06_4_full` | `replace` | `tshirt_long`→`tshirt_long` | 17.39→**11.371** | 0→**0** | 0.3054→**0.2633** | 0.3662→**0.4255** | FAIL | **FAIL** | Pattern / texture shift (CatVTON 3D redraw) |
+| TC-28 | Regression áo polo | `07_polo_008` + `person_12_MEN-Shirts_Polos-id_00001866-08_7_additional` | `replace` | `tshirt_short`→`tshirt_short` | 23.492→**0.654** | 0→**0** | 0.2902→**0.2941** | 0.4081→**0.6288** | FAIL | **PASS** | NONE |
+| TC-29 | Regression áo sơ mi trơn | `08_plain_shirt_012` + `person_07_MEN-Pants-id_00006535-01_1_front` | `replace` | `tshirt_long`→`tshirt_long` | 22.593→**1.35** | 0→**0** | 0.2269→**0.7559** | 0.6939→**0.9982** | FAIL | **PASS** | NONE |
+| TC-30 | Regression áo oversize | `10_oversize_017` + `person_20_MEN-Sweatshirts_Hoodies-id_00006265-01_4_full` | `replace` | `tshirt_long`→`tshirt_long` | 40.982→**0.631** | 0→**0** | 0.1378→**0.6074** | 0.4305→**0.4378** | FAIL | **FAIL** | Pattern / texture shift (CatVTON 3D redraw) |
+| TC-31 | Áo dài tay lên người mặc ngắn tay | `09_long_sleeve_017` + `person_16_MEN-Sweaters-id_00003216-05_7_additional` | `replace` | `tshirt_long`→`tshirt_long` | 18.529→**2.445** | 0→**0** | 0.0304→**0.001** | 0.8436→**0.8168** | FAIL | **PASS** | NONE |
+| TC-32 | Áo ngắn tay lên người mặc dài tay | `02_plain_tshirt_009` + `person_18_MEN-Sweaters-id_00004076-04_7_additional` | `replace` | `tshirt_short`→`tshirt_short` | 32.433→**10.633** | 0→**0** | 0.1691→**0.6376** | 0.494→**0.9334** | FAIL | **FAIL** | Plain shirt color shift |
+| TC-33 | Áo gile lên người mặc dài tay | `01_vest_003` + `person_15_MEN-Shorts-id_00004527-06_1_front` | `layer` | `tshirt_long`→`gile` | 8.643→**1.609** | 1→**0** | 0.3953→**0.4455** | 0.8345→**0.9969** | FAIL | **PASS** | NONE |
+| TC-34 | Kiểm thử đa vóc dáng | `05_plaid_016` + `person_19_MEN-Sweatshirts_Hoodies-id_00000756-01_7_additional` | `replace` | `tshirt_short`→`tshirt_short` | 16.5→**3.096** | 0→**0** | 0.0→**0.2325** | 0.4453→**0.5613** | FAIL | **PASS** | NONE |
+| TC-35 | Kiểm thử đa màu da | `07_polo_014` + `person_20_MEN-Sweatshirts_Hoodies-id_00006265-01_4_full` | `replace` | `tshirt_short`→`tshirt_short` | 24.028→**1.436** | 0→**0** | 0.2328→**0.1236** | 0.3918→**0.6404** | FAIL | **PASS** | NONE |
+| TC-36 | Kiểm thử ánh sáng khác nhau | `08_plain_shirt_008` + `person_17_MEN-Sweaters-id_00004076-03_7_additional` | `replace` | `tshirt_long`→`tshirt_long` | 30.989→**0.393** | 0→**0** | 0.0817→**0.4685** | 0.7879→**0.9015** | FAIL | **PASS** | NONE |
+| TC-37 | Sản phẩm độ phân giải thấp | `03_logo_011` + `person_18_MEN-Sweaters-id_00004076-04_7_additional` | `replace` | `tshirt_long`→`tshirt_long` | 36.098→**8.413** | 0→**0** | 0.3367→**0.4554** | 0.872→**0.6974** | FAIL | **FAIL** | Logo / graphic deformation or low SSIM |
+| TC-38 | Sản phẩm không tay tương phản/cổ V | `01_vest_010` + `person_17_MEN-Sweaters-id_00004076-03_7_additional` | `layer` | `tshirt_long`→`gile` | 25.402→**2.615** | 1→**0** | 0.1314→**0.1547** | 0.7641→**0.6876** | FAIL | **PASS** | NONE |
+| TC-39 | Kiểm thử hiệu năng & VRAM | `09_long_sleeve_012` + `person_12_MEN-Shirts_Polos-id_00001866-08_7_additional` | `replace` | `tshirt_long`→`tshirt_long` | 43.731→**9.582** | 0→**0** | 0.3922→**0.4166** | 0.6486→**0.7542** | FAIL | **FAIL** | Pattern shirt color shift |
+| TC-40 | Kiểm thử toàn pipeline (Controller/Desktop) | `10_oversize_009` + `person_04_MEN-Jackets_Vests-id_00002439-02_4_full` | `replace` | `tshirt_long`→`tshirt_long` | 24.06→**21.007** | 0→**0** | 0.2354→**0.3343** | 0.2569→**0.3287** | FAIL | **FAIL** | Pattern / texture shift (CatVTON 3D redraw) |
+
+## 3. Ảnh minh chứng Contact Sheet
+- [sheet_01_vest_gile.png](file:///D:/ThuAo/reports/garment_fidelity/before_after/sheet_01_vest_gile.png)
+- [sheet_02_plain_colors.png](file:///D:/ThuAo/reports/garment_fidelity/before_after/sheet_02_plain_colors.png)
+- [sheet_03_logo_graphic.png](file:///D:/ThuAo/reports/garment_fidelity/before_after/sheet_03_logo_graphic.png)
+- [sheet_04_regression_patterns.png](file:///D:/ThuAo/reports/garment_fidelity/before_after/sheet_04_regression_patterns.png)
+- [sheet_05_sleeves_oversize_e2e.png](file:///D:/ThuAo/reports/garment_fidelity/before_after/sheet_05_sleeves_oversize_e2e.png)
+- [zoom_logo_comparison.png](file:///D:/ThuAo/reports/garment_fidelity/before_after/zoom_logo_comparison.png)
+- [zoom_color_comparison.png](file:///D:/ThuAo/reports/garment_fidelity/before_after/zoom_color_comparison.png)

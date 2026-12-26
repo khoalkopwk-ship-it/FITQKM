@@ -32,18 +32,58 @@ def _estimate_synthesized_cloth_mask(
     warped_mask: np.ndarray,
     agnostic_mask: np.ndarray | None,
     protected_mask: np.ndarray | None,
+    synth_cloth_mask: np.ndarray | None = None,
 ) -> np.ndarray:
-    """Identify the synthesized garment pixels in result_rgb without spilling onto studio background or skin."""
-    h, w = result_rgb.shape[:2]
+    """Identify the EXACT synthesized garment pixels in result_rgb without spilling onto studio background or skin.
+
+    When `synth_cloth_mask` (from Male YOLO26s-seg on `result_rgb`) is provided, uses that exact 3D garment
+    silhouette intersected with `agnostic_mask` so color preservation NEVER creates geometric warp halos,
+    shoulder triangles on white background, or mismatched hem bands.
+    """
+    if synth_cloth_mask is not None:
+        cloth = np.asarray(synth_cloth_mask, dtype=bool).copy()
+        if agnostic_mask is not None:
+            ag = np.asarray(agnostic_mask, dtype=bool)
+            cloth &= ag
+        else:
+            ag = cloth
+        if protected_mask is not None:
+            prot = np.asarray(protected_mask, dtype=bool)
+            cloth &= ~prot
+        else:
+            prot = np.zeros_like(cloth, dtype=bool)
+        if cloth.sum() >= 150:
+            # Absorb any neutral-gray diffusion hem extension (e.g. TC-20 ONTOP gray tail when old shirt
+            # was longer than new tee) connected directly to the bottom of `cloth` inside `agnostic_mask`,
+            # while strictly rejecting studio background, warm skin tones, and colored pants/shorts!
+            ys_c = np.flatnonzero(cloth.any(axis=1))
+            if len(ys_c) and ag.any():
+                mid_y = int(0.5 * (ys_c.min() + ys_c.max()))
+                border = np.concatenate(
+                    [result_rgb[0], result_rgb[-1], result_rgb[:, 0], result_rgb[:, -1]], axis=0
+                ).astype(np.float32)
+                bg_med = np.median(border, axis=0)
+                d_bg = np.linalg.norm(result_rgb.astype(np.float32) - bg_med.reshape(1, 1, 3), axis=2)
+                hsv = cv2.cvtColor(result_rgb, cv2.COLOR_RGB2HSV)
+                # Neutral gray diffusion void: low saturation (<28), mid luminance (55..190), distinct from bg
+                gray_cand = ag & ~prot & (d_bg > 22.0) & (hsv[:, :, 1] < 28) & (hsv[:, :, 2] >= 55) & (hsv[:, :, 2] <= 190)
+                gray_cand[:mid_y, :] = False
+                if gray_cand.any():
+                    merged = (cloth | gray_cand).astype(np.uint8)
+                    n_cc, labels = cv2.connectedComponents(merged, connectivity=8)
+                    # Keep ONLY gray pixels in the exact connected component overlapping `cloth`!
+                    cloth_lbls = set(np.unique(labels[cloth])) - {0}
+                    if cloth_lbls:
+                        cloth = np.isin(labels, list(cloth_lbls)) & ag & ~prot
+            return cloth
+
     base = np.asarray(warped_mask, dtype=bool).copy()
     if agnostic_mask is not None:
         ag = np.asarray(agnostic_mask, dtype=bool)
-        # Allow CatVTON garment slightly wider than warped_mask (e.g. oversize/hoodie) inside agnostic_mask
-        # while excluding pure studio background pixels matching border color
+        # Exclude studio background pixels matching border color so warp corners never paint the wall
         border = np.concatenate([result_rgb[0], result_rgb[-1], result_rgb[:, 0], result_rgb[:, -1]], axis=0).astype(np.float32)
         bg_med = np.median(border, axis=0)
         d_bg = np.linalg.norm(result_rgb.astype(np.float32) - bg_med.reshape(1, 1, 3), axis=2)
-        # Check if garment itself is white (close to studio bg): if so, stick closely to warped_mask & ag
         if base.any():
             src_lum_est = float(np.median(result_rgb[base]))
         else:
@@ -51,9 +91,7 @@ def _estimate_synthesized_cloth_mask(
         if src_lum_est > 215.0:
             cloth = base & ag
         else:
-            k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (17, 17))
-            dil_base = cv2.dilate(base.astype(np.uint8), k) > 0
-            cloth = (base | (dil_base & ag & (d_bg > 18.0))) & ag
+            cloth = base & ag & (d_bg > 18.0)
     else:
         cloth = base
 
@@ -70,6 +108,7 @@ def apply_color_preservation(
     logo_mask: np.ndarray | None = None,
     method: str = "adaptive_cielab",
     agnostic_mask: np.ndarray | None = None,
+    synth_cloth_mask: np.ndarray | None = None,
     max_dl: float = 12.0,
 ) -> tuple[np.ndarray, dict]:
     """Apply selected Color Preservation method to result_rgb using warped_prod_rgb as true color reference."""
@@ -85,7 +124,7 @@ def apply_color_preservation(
     else:
         prot = np.zeros((h, w), dtype=bool)
 
-    cloth_m = _estimate_synthesized_cloth_mask(result_rgb, src_m, agnostic_mask, prot)
+    cloth_m = _estimate_synthesized_cloth_mask(result_rgb, src_m, agnostic_mask, prot, synth_cloth_mask=synth_cloth_mask)
     if cloth_m.sum() < 80 or src_m.sum() < 80:
         return result_rgb.copy(), {"method": method, "applied": False, "reason": "empty_mask"}
 
@@ -119,10 +158,10 @@ def apply_color_preservation(
 
     # Smooth boundary feather strictly inside cloth_m, zero on protected & zero on logo interior
     apply_region = cloth_m & (~logo_m if logo_m.any() else True)
-    feather = cv2.GaussianBlur(apply_region.astype(np.float32), (15, 15), 4.0)
+    feather = cv2.GaussianBlur(apply_region.astype(np.float32), (9, 9), 2.2)
     feather = np.where(cloth_m & ~prot, np.clip(feather, 0.0, 1.0), 0.0)
     if logo_m.any():
-        logo_soft = cv2.GaussianBlur(logo_m.astype(np.float32), (7, 7), 1.8)
+        logo_soft = cv2.GaussianBlur(logo_m.astype(np.float32), (5, 5), 1.4)
         feather = feather * (1.0 - np.clip(logo_soft, 0.0, 1.0))
 
     out_lab = lab_res.copy()
@@ -168,12 +207,12 @@ def apply_color_preservation(
             strength_l, strength_ab = 0.0, 0.0
         elif is_solid_like:
             # Solid/plain tees, vests, shirts, sweaters: anchor firmly to true product color while preserving 3D folds!
-            strength_ab = float(np.clip((drift_de00 - 1.0) / 3.5, 0.55, 0.95))
-            strength_l = float(np.clip((abs(med_src[0] - med_res[0]) - 2.0) / 8.0, 0.45, 0.92))
+            strength_ab = float(np.clip((drift_de00 - 0.8) / 3.0, 0.72, 0.98))
+            strength_l = float(np.clip((abs(med_src[0] - med_res[0]) - 1.5) / 6.0, 0.65, 0.96))
         else:
-            # Multi-color / plaid / striped: gentle global white-balance / chromaticity shift only (preserves pattern contrast!)
-            strength_ab = float(np.clip((drift_de00 - 2.5) / 8.0, 0.0, 0.65))
-            strength_l = float(np.clip((abs(med_src[0] - med_res[0]) - 4.0) / 14.0, 0.0, 0.55))
+            # Multi-color / plaid / striped: only gently correct strong global color cast (>6 dE) so crisp patterns stay untouched!
+            strength_ab = float(np.clip((drift_de00 - 5.0) / 10.0, 0.0, 0.55))
+            strength_l = float(np.clip((abs(med_src[0] - med_res[0]) - 6.0) / 16.0, 0.0, 0.45))
 
         if strength_ab > 0.01 or strength_l > 0.01:
             # Preserve 3D folds via L_rel (clamped within realistic shading bounds)

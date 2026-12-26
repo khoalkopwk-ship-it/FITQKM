@@ -1,0 +1,23 @@
+metric,baseline,improved,delta
+Part A: Product Seg OK Rate (279),1.0,1.0,0.0
+Part A: Blind Gile Sleeveless Recall (19),0.0,0.6316,0.6316
+Part A: Blind Gile Exact Recall (19),0.0,0.5263,0.5263
+Part A: Non-Vest False Positive Rate (260),0.0,0.0192,0.0192
+Part A: Pilot GT 30 Mean IoU,0.9927,0.9927,0.0
+Part A: Pilot GT Gile Mean IoU,0.9941,0.9941,0.0
+Part A: Pilot GT Gile Mean Dice,0.997,0.997,0.0
+Part B: Classic DIP 837 Pairs OK Rate,1.0,1.0,0.0
+Part B: Classic DIP Median dE2000 Swatch,0.723,0.269,-0.454
+Part B: Classic DIP P90 dE2000 Swatch,2.4298,1.0544,-1.3754
+Part B: Classic DIP Vest Fake-Sleeve Rate,0.9825,0.4211,-0.5614
+Part C: CatVTON 40-TC Overall Pass Rate,0.025,0.55,0.525
+Part C: CatVTON Vest Pass Rate (8 TCs),0.0,0.875,0.875
+Part C: CatVTON Vest Fake-Sleeve Rate (8 TCs),1.0,0.125,-0.875
+Part C: CatVTON Plain T-Shirt Median dE2000 Swatch,21.4915,1.1745,-20.317
+Part C: CatVTON All 40-TC Median dE2000 Swatch,23.0425,1.4845,-21.558
+Part C: CatVTON All 40-TC P90 dE2000 Swatch,41.122,8.53,-32.592
+Part C: CatVTON Logo SSIM Mean,0.2061,0.3675,0.1614
+Part C: CatVTON Logo Edge Retention Mean,0.472,0.888,0.416
+Part C: CatVTON Pattern/Regression Pass Rate,0.0,0.4615,0.4615
+Part C: CatVTON Warm Median Time (s),18.756,22.174,3.418
+Part C: CatVTON Peak VRAM (MB),5048.4,5048.4,0.0

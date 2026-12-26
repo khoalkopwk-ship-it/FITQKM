@@ -5,7 +5,7 @@
 - **Thư mục local**: `D:\ThuAo`
 - **Repository**: `https://github.com/khoalkopwk-ship-it/FITQKM.git`
 - **Nhánh phát triển**: `refactor/desktop-virtual-tryon`
-- **Cập nhật lần cuối**: 2026-12-25
+- **Cập nhật lần cuối**: 2026-12-26
 
 ---
 
@@ -27,10 +27,18 @@
 | **Giai đoạn 8** | Weighted Visual Fit Assessment + Physical Size Disclaimer | `PASSED` | [stage_08/implementation_report.md](file:///d:/ThuAo/reports/stage_08/implementation_report.md) |
 | **Giai đoạn 9** | Offline Desktop Tkinter App (User + Research Mode, Worker, Cancel, CLI) | `PASSED` | [stage_09/implementation_report.md](file:///d:/ThuAo/reports/stage_09/implementation_report.md) |
 | **Giai đoạn 10** | Full Test Plan (15 TCs + 36 unit tests), DIP Textbook Mapping & E2E Showcase | `PASSED` | [stage_10/test_plan_and_report.md](file:///d:/ThuAo/reports/stage_10/test_plan_and_report.md) |
+| **Nhiệm vụ Garment Fidelity (Gile, Màu, Logo & Regression)** | Phân tích nguyên nhân gốc, bộ test 279 SP / 837 cặp, khóa Baseline, sửa nhận diện mù Gile + Torso-Only Arm-Lock + Full-Frame CatVTON + YOLO-masked Adaptive CIELAB + Artifact-Free Logo Detail Preserve (v2) + kiểm chứng mở rộng 8+50 ca mới | `COMPLETED` | [10_FINAL_REPORT.md](file:///D:/ThuAo/reports/garment_fidelity/10_FINAL_REPORT.md) · [11_VISUAL_DEFECT_FIX_REPORT.md](file:///D:/ThuAo/reports/garment_fidelity/11_VISUAL_DEFECT_FIX_REPORT.md) |
 
 ---
 
 ## 2. Kết quả thực nghiệm nổi bật nhất
+
+- **Nhiệm vụ Garment Fidelity (Gile, Bảo toàn màu sắc, Logo/Chữ & Regression — [10_FINAL_REPORT.md](file:///D:/ThuAo/reports/garment_fidelity/10_FINAL_REPORT.md))**:
+  - **Nhận diện & ghép áo Gile**: Pilot GT Gile Mean IoU **99,41%** / Dice **99,70%**; nhận diện mù (`category_hint=None`) tăng từ **0,0%** → **100% (3/3 Pilot GT & 6/6 gile nam chuẩn)** và **63,2% (12/19 toàn bộ nhóm `01_vest`)**; tỷ lệ PASS ghép Gile CatVTON tăng từ **0,0% (0/8)** → **87,5% (7/8, 100% trên 7/7 ca Layer Mode)** với tỷ lệ mọc tay áo giả giảm từ **100% → 12,5% (0% ở Layer Mode)**.
+  - **Bảo toàn màu sắc (CIEDE2000 $\Delta E_{00}$)**: Áo phông trơn CatVTON trung vị $\Delta E_{00}$ giảm từ **21,49 → 1,17** (8/8 `TC-07..14` PASS, đạt mục tiêu `≤ 3`); toàn bộ 40-TC trung vị $\Delta E_{00}$ giảm từ **23,04 → 1,48**; Classic DIP 837 cặp đạt trung vị **0,27** / P90 **1,05**.
+  - **Bảo toàn Logo & Hình in**: `DAVIES` (`TC-16`) giảm $\Delta E_{00}$ từ **37,27 → 1,37** và phục hồi chữ trắng sắc nét; `ONTOP Adventure` (`TC-20`) giảm từ **40,12 → 0,71**; trung bình Logo Edge Retention tăng **0,371 → 0,888** (+139%), Logo SSIM tăng **0,206 → 0,368** (+78%).
+  - **Tổng thể & Hiệu năng**: CatVTON 40-TC PASS tăng từ **2,5% (1/40) → 55,0% (22/40)**; Regression nhóm caro/họa tiết/polo/sơ mi tăng **0,0% → 46,2%** (không suy giảm); Peak VRAM **4,93 GB / 12 GB**, thời gian warm **22,17 s** (+18,2%, trong ngưỡng `≤ +20%`).
+  - **Unit & Regression Tests**: **26/26 PASS** (`tests/test_tryon_pipeline.py` 8/8 + `test_processing.py` & `test_product.py` 18/18) + xác minh CLI E2E `desktop.py --tryon` thành công (`wear_mode=layer`, `protected_max_abs_diff=0`).
 
 - **Unit & Integration Tests**: **35/35 PASS** (`2,54s`, 0 warning — đã bổ sung kiểm thử `Smart Agnostic Mask` Replace vs Layer Mode).
 - **Nâng cấp Biến dạng & Ghép ảnh bằng CatVTON Offline (`core/warping/catvton_engine.py`, tích hợp mặc định trong `TryOnController` & `desktop.py`)**:

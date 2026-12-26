@@ -82,17 +82,17 @@ def build_smart_agnostic_mask(human, product_analysis, wear_mode="replace", user
         cv2.ellipse(jaw_protect.view(np.uint8), (fx, fy), (rx, ry), 0, 0, 360, 1, -1)
         protected |= jaw_protect
     hand_only = np.zeros((h, w), dtype=bool)
-    hand_r = max(8, int(round(0.11 * sh_w)))
+    hand_r = max(7, int(round(0.095 * sh_w)))
     for el, wr in [(le, lw), (re, rw)]:
         if el.get("conf", 0) >= 0.25 and wr.get("conf", 0) >= 0.25:
             vx, vy = wr["x"] - el["x"], wr["y"] - el["y"]
             norm = max(1.0, float(np.hypot(vx, vy)))
-            # Center hand circle PAST the wrist joint so cuff reaches the wrist cleanly
-            hx = int(round(wr["x"] + 0.20 * sh_w * vx / norm))
-            hy = int(round(wr["y"] + 0.20 * sh_w * vy / norm))
+            # Center hand circle PAST the wrist joint so old long-sleeve wrist cuffs are NEVER locked in protected!
+            hx = int(round(wr["x"] + 0.26 * sh_w * vx / norm))
+            hy = int(round(wr["y"] + 0.26 * sh_w * vy / norm))
             cv2.circle(hand_only.view(np.uint8), (hx, hy), hand_r, 1, -1)
-            hx2 = int(round(wr["x"] + 0.34 * sh_w * vx / norm))
-            hy2 = int(round(wr["y"] + 0.34 * sh_w * vy / norm))
+            hx2 = int(round(wr["x"] + 0.40 * sh_w * vx / norm))
+            hy2 = int(round(wr["y"] + 0.40 * sh_w * vy / norm))
             cv2.circle(hand_only.view(np.uint8), (hx2, hy2), hand_r, 1, -1)
     protected |= (reg["hand"] & hand_only) | hand_only
     if user_protect_mask is not None:
@@ -115,11 +115,11 @@ def build_smart_agnostic_mask(human, product_analysis, wear_mode="replace", user
     x1 = int(np.clip(round(sh_mid[0] + half_w), 0, w - 1))
     torso_env[top_y:bot_y, x0:x1] = 1
 
-    # Neck-to-collar transition zone (below chin down to chest)
-    neck_y0 = int(np.clip(round(nose["y"] + 0.34 * sh_w), 0, h - 1)) if nose.get("conf", 0) >= 0.25 else top_y
-    neck_x0 = int(np.clip(round(sh_mid[0] - 0.34 * sh_w), 0, w - 1))
-    neck_x1 = int(np.clip(round(sh_mid[0] + 0.34 * sh_w), 0, w - 1))
-    torso_env[neck_y0:int(np.clip(round(sh_mid[1] + 0.20 * torso_h), 0, h - 1)), neck_x0:neck_x1] = 1
+    # Neck-to-collar transition zone (clears high bomber/shirt collars so chest logos sit at natural height!)
+    neck_y0 = int(np.clip(round(nose["y"] + 0.30 * sh_w), 0, h - 1)) if nose.get("conf", 0) >= 0.25 else top_y
+    neck_x0 = int(np.clip(round(sh_mid[0] - 0.42 * sh_w), 0, w - 1))
+    neck_x1 = int(np.clip(round(sh_mid[0] + 0.42 * sh_w), 0, w - 1))
+    torso_env[neck_y0:int(np.clip(round(sh_mid[1] + 0.22 * torso_h), 0, h - 1)), neck_x0:neck_x1] = 1
 
     # Hoodie clearance behind shoulders & collar
     if gtype == "hoodie":
@@ -149,21 +149,80 @@ def build_smart_agnostic_mask(human, product_analysis, wear_mode="replace", user
             p_end = p_sh + (1.02 if is_oversize else 0.90) * (p_el - p_sh)
             cv2.line(arm_mask, tuple(np.rint(p_sh).astype(int)), tuple(np.rint(p_end).astype(int)), 1, arm_thick)
             cv2.circle(arm_mask, tuple(np.rint(p_end).astype(int)), int(arm_thick * 0.48), 1, -1)
-            # If old garment had long sleeves (worn mask extends near wrist), give generous forearm clearance
-            # so CatVTON regenerates natural bare skin + background instead of following tight long-sleeve outline
-            mid_fore = p_el + 0.55 * (p_wr - p_el)
-            mf_y, mf_x = int(np.clip(round(mid_fore[1]), 0, h - 1)), int(np.clip(round(mid_fore[0]), 0, w - 1))
-            if worn[max(0, mf_y - 12):min(h, mf_y + 13), max(0, mf_x - 12):min(w, mf_x + 13)].any():
-                cv2.line(arm_mask, tuple(np.rint(p_el).astype(int)), tuple(np.rint(p_wr).astype(int)), 1, int(arm_thick * 0.95))
+            # Sample STRICTLY along the forearm centerline (never touching the torso!) to detect if
+            # the person is genuinely wearing a long sleeve; if so, erase the forearm cleanly with
+            # moderate thickness (0.42*sh_w) past the wrist cuff so CatVTON restores bare skin without
+            # hallucinating floating side sleeves on short-sleeve/tank-top wearers.
+            fore_hits = 0
+            for t_f in (0.35, 0.55, 0.75):
+                pf = p_el + t_f * (p_wr - p_el)
+                fy, fx = int(np.clip(round(pf[1]), 0, h - 1)), int(np.clip(round(pf[0]), 0, w - 1))
+                if worn[max(0, fy - 4):min(h, fy + 5), max(0, fx - 4):min(w, fx + 5)].any():
+                    fore_hits += 1
+            if fore_hits >= 2:
+                vx, vy = p_wr[0] - p_el[0], p_wr[1] - p_el[1]
+                nrm = max(1.0, float(np.hypot(vx, vy)))
+                p_cuff = p_wr + np.array([vx / nrm, vy / nrm], dtype=np.float32) * (0.08 * sh_w)
+                fore_thick = max(18, int(round(0.42 * sh_w)))
+                cv2.line(arm_mask, tuple(np.rint(p_el).astype(int)), tuple(np.rint(p_cuff).astype(int)), 1, fore_thick)
+                cv2.circle(arm_mask, tuple(np.rint(p_cuff).astype(int)), int(fore_thick * 0.45), 1, -1)
         else:
             # Sleeveless: shoulder cap + modest armhole margin
             p_end = p_sh + 0.38 * (p_el - p_sh)
             cv2.line(arm_mask, tuple(np.rint(p_sh).astype(int)), tuple(np.rint(p_end).astype(int)), 1, int(arm_thick * 0.78))
 
-    # 5. Replace Mode vs Layer Mode
+    # 5. Replace Mode vs Layer Mode (with strict Torso-Only + Arm-Lock for Sleeveless Gile in Layer Mode!)
     inner_keep = np.zeros((h, w), dtype=bool)
-    if wear_mode == "layer":
-        # Preserve inner shirt V-window at collar & upper chest while synthesizing blazer/vest/gile around it
+    arm_protect = np.zeros((h, w), dtype=bool)
+    if wear_mode == "layer" and sleeve == "sleeveless":
+        # Gile / sleeveless vest worn OVER inner shirt/tee:
+        # 1) Build torso-only vest polygon strictly inside the armhole lines so inner shirt sleeves are NEVER overwritten,
+        #    while absorbing 100% of any old worn torso/vest inside the torso band so zero dark rim bleeds into CatVTON!
+        sh_top_y = int(np.clip(round(sh_mid[1] - 0.13 * torso_h), 0, h - 1))
+        arm_in_y = int(np.clip(round(sh_mid[1] + 0.22 * torso_h), 0, h - 1))
+        waist_y = int(np.clip(round(sh_mid[1] + 0.62 * torso_h), 0, h - 1))
+        hem_y = int(np.clip(round(max(worn_hem_y + 0.04 * torso_h, hp_mid[1] + 0.08 * torso_h)), 0, h - 1))
+        vest_poly = np.array([
+            [sh_mid[0] - 0.48 * sh_w, sh_top_y],
+            [sh_mid[0] + 0.48 * sh_w, sh_top_y],
+            [sh_mid[0] + 0.46 * sh_w, arm_in_y],
+            [sh_mid[0] + 0.54 * sh_w, waist_y],
+            [sh_mid[0] + 0.55 * sh_w, hem_y],
+            [sh_mid[0] - 0.55 * sh_w, hem_y],
+            [sh_mid[0] - 0.54 * sh_w, waist_y],
+            [sh_mid[0] - 0.46 * sh_w, arm_in_y],
+        ], dtype=np.int32)
+        vest_torso = np.zeros((h, w), dtype=np.uint8)
+        cv2.fillPoly(vest_torso, [vest_poly], 1)
+        vest_torso_b = vest_torso > 0
+
+        # 2) Preserve inner shirt V-collar window at upper chest (narrower than vest straps)
+        v_top_y = int(np.clip(round(sh_mid[1] - 0.11 * torso_h), 0, h - 1))
+        v_bot_y = int(np.clip(round(sh_mid[1] + 0.34 * torso_h), 0, h - 1))
+        v_half = 0.19 * sh_w
+        v_poly = np.array([
+            [sh_mid[0] - v_half, v_top_y],
+            [sh_mid[0] + v_half, v_top_y],
+            [sh_mid[0], v_bot_y],
+        ], dtype=np.int32)
+        v_win = np.zeros((h, w), dtype=np.uint8)
+        cv2.fillConvexPoly(v_win, v_poly, 1)
+        inner_keep = (v_win > 0) & (worn | reg["neck_skin"])
+
+        # 3) Explicitly lock BOTH outer arms & inner shirt sleeves outside vest_torso_b (0% fake sleeve leakage!)
+        outer_arms = np.zeros((h, w), dtype=np.uint8)
+        arm_lock_thick = max(24, int(round(0.48 * sh_w)))
+        for sh, el, wr in [(ls, le, lw), (rs, re, rw)]:
+            p_sh = np.array([sh["x"], sh["y"]], dtype=np.float32)
+            p_el = np.array([el["x"], el["y"]], dtype=np.float32)
+            p_wr = np.array([wr["x"], wr["y"]], dtype=np.float32)
+            cv2.line(outer_arms, tuple(np.rint(p_sh).astype(int)), tuple(np.rint(p_el).astype(int)), 1, arm_lock_thick)
+            cv2.line(outer_arms, tuple(np.rint(p_el).astype(int)), tuple(np.rint(p_wr).astype(int)), 1, arm_lock_thick)
+        arm_protect = ((outer_arms > 0) | worn | reg["arm_skin"]) & ~vest_torso_b
+
+        agnostic = vest_torso_b & ~protected & ~inner_keep & ~arm_protect
+    elif wear_mode == "layer":
+        # Sleeved outer layer (blazer / jacket): preserve inner shirt V-window at collar & upper chest
         v_top_y = int(np.clip(round(sh_mid[1] - 0.10 * torso_h), 0, h - 1))
         v_bot_y = int(np.clip(round(sh_mid[1] + 0.36 * torso_h), 0, h - 1))
         v_half = 0.20 * sh_w
@@ -179,12 +238,16 @@ def build_smart_agnostic_mask(human, product_analysis, wear_mode="replace", user
     else:
         agnostic = base_mask | (torso_env > 0) | (arm_mask > 0)
 
-    # Smooth continuous silhouette (fills small gaps between arms & torso like VITON-HD agnostic mask)
-    k_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (21, 21))
-    agnostic = cv2.morphologyEx(agnostic.astype(np.uint8), cv2.MORPH_CLOSE, k_close) > 0
+    # Smooth continuous silhouette (skip wide close on sleeveless layer so armhole notch stays crisp!)
+    if not (wear_mode == "layer" and sleeve == "sleeveless"):
+        k_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (21, 21))
+        agnostic = cv2.morphologyEx(agnostic.astype(np.uint8), cv2.MORPH_CLOSE, k_close) > 0
+    else:
+        k_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+        agnostic = cv2.morphologyEx(agnostic.astype(np.uint8), cv2.MORPH_CLOSE, k_close) > 0
     agnostic &= ~protected
     if wear_mode == "layer":
-        agnostic &= ~inner_keep
+        agnostic &= ~(inner_keep | arm_protect)
 
     # 6. Compute pose-anchored Upper-Body 3:4 ROI (head to mid-thigh)
     # Focuses diffusion resolution on the upper body for crisper logos/patterns & ~3x faster inference!
@@ -209,8 +272,9 @@ def build_smart_agnostic_mask(human, product_analysis, wear_mode="replace", user
 
     return {
         "agnostic_mask": agnostic,
-        "protected_region_mask": protected | inner_keep,
+        "protected_region_mask": protected | inner_keep | arm_protect,
         "inner_garment_keep_mask": inner_keep,
+        "arm_protect_mask": arm_protect,
         "upper_roi": (int(roi_x0), int(roi_y0), int(roi_x1), int(roi_y1)),
     }
 

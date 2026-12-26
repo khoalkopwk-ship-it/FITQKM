@@ -1,0 +1,278 @@
+{
+  "meta": {
+    "person_input": "D:\\ThuAo\\datasets\\garment_fidelity_test\\persons\\person_01_MEN-Denim-id_00000089-02_7_additional.jpg",
+    "product_input": "D:\\ThuAo\\datasets\\garment_fidelity_test\\products\\01_vest\\01_vest_003.jpg",
+    "tryon_engine": "classic_dip",
+    "wear_mode": "layer",
+    "product_meta": {
+      "method": "Hybrid Fallback (Flood Fill)",
+      "requested_method": "hybrid",
+      "automation_mode": "automatic",
+      "fallback_used": true,
+      "area_fraction": 0.4411651910939691,
+      "quality_score": 1.0,
+      "quality_diagnostics": {
+        "quality_score": 1.0,
+        "is_anomalous": false,
+        "area_fraction": 0.4412,
+        "border_touch_fraction": 0.0,
+        "cc_count": 1,
+        "secondary_area_ratio": 0.0,
+        "edge_support": 1.0,
+        "uncertain_frac": null,
+        "mean_entropy": null,
+        "consensus_iou": 0.9972
+      },
+      "review_required": true,
+      "warnings": [
+        "Đã kích hoạt dự phòng Hybrid (Hybrid Fallback (Flood Fill)) do dấu hiệu bất thường ở U-Net."
+      ],
+      "device": "cuda",
+      "checkpoint": "D:\\ThuAo\\product_runs\\exp_2c8_resnet18_384_boundary\\best.pt",
+      "architecture": "FITQKM-ProductUNet-ResNet18",
+      "input_size": 384,
+      "threshold": 0.5,
+      "model_status": "trained_pending_test",
+      "iou_vs_flood": 0.9976996018700544,
+      "width": 768,
+      "height": 713,
+      "seconds": 5.8486,
+      "input": "D:\\ThuAo\\datasets\\garment_fidelity_test\\products\\01_vest\\01_vest_003.jpg",
+      "note": "Mask không chứa nhãn giải phẫu; cần kiểm tra cổ, ve áo và vùng mở."
+    },
+    "human_meta": {
+      "seg_source": "YOLO26s-seg",
+      "seg_confidence": 0.9848974347114563,
+      "refinement_backend": "OpenCV",
+      "width": 681,
+      "height": 1000
+    },
+    "warp_diagnostics": {
+      "landmark_error_px": 0.46,
+      "landmark_nme": 0.0013,
+      "jacobian_median": 3.0029,
+      "jacobian_p01": 0.6202,
+      "fold_rate": 0.008,
+      "anisotropy_stretch": 1.029,
+      "method": "piecewise_affine",
+      "wear_mode": "layer",
+      "valid_triangles": 7,
+      "flipped_triangles": 0
+    },
+    "inpaint_meta": {
+      "method": "skin_aware_hybrid",
+      "inpainted_px": 0,
+      "skin_px": 0,
+      "bg_px": 0,
+      "warnings": []
+    },
+    "composite_meta": {
+      "method": "edge_aware",
+      "harmonization": {
+        "delta_L_mean": 1.097,
+        "delta_ab_mean": 0.0,
+        "g_L_median": 60.18,
+        "p_L_median": 63.17
+      },
+      "protected_max_abs_diff": 0,
+      "garment_color_deltaE": 1.09,
+      "garment_chroma_deltaE": 0.054,
+      "seam_gradient_mean": 102.67,
+      "exterior_changed_frac": 0.0,
+      "color_preservation": {
+        "method": "adaptive_cielab",
+        "applied": true,
+        "is_solid_like": true,
+        "drift_before_de00": 0.226,
+        "drift_after_de00": 0.226
+      },
+      "detail_preservation": {
+        "applied": false,
+        "components_fused": 0
+      },
+      "logo_detection": {
+        "has_logo": true,
+        "is_allover_pattern": false,
+        "area_frac": 0.0524,
+        "components": 7
+      }
+    },
+    "ram_mb": 1493.0,
+    "vram_mb": 199.0,
+    "timing_s": {
+      "load_person": 0.0256,
+      "product_seg": 5.8536,
+      "garment_semantics": 0.5881,
+      "human_analysis": 0.9795,
+      "warping": 0.1648,
+      "occlusion_inpaint": 0.0025,
+      "compositing": 0.3532,
+      "visual_fit": 0.0002,
+      "total": 7.9676
+    },
+    "warnings": [
+      "Đã kích hoạt dự phòng Hybrid (Hybrid Fallback (Flood Fill)) do dấu hiệu bất thường ở U-Net."
+    ]
+  },
+  "visual_fit": {
+    "visual_fit_score": 93.3,
+    "verdict": "Phù hợp trực quan tốt",
+    "breakdown": {
+      "shoulder_alignment": 98.2,
+      "neckline_alignment": 99.7,
+      "torso_length_fit": 95.7,
+      "sleeve_fit": 94.0,
+      "silhouette_proportion": 68.0,
+      "warp_naturalness": 91.8,
+      "pipeline_confidence": 99.5
+    },
+    "weights": {
+      "shoulder_alignment": 0.2,
+      "neckline_alignment": 0.16,
+      "torso_length_fit": 0.14,
+      "sleeve_fit": 0.14,
+      "silhouette_proportion": 0.12,
+      "warp_naturalness": 0.12,
+      "pipeline_confidence": 0.12
+    },
+    "notes": [
+      "Tỷ lệ rộng vai đích/người: 1.29x; chiều dài thân/vai–hông: 1.11x.",
+      "Thiết kế không tay (gile/ba lỗ), căn theo vòng nách và vai.",
+      "Méo hình học (fold_rate=0.800%, stretch=1.03)."
+    ],
+    "disclaimer": "Lưu ý quan trọng: Điểm số này chỉ đánh giá MỨC ĐỘ PHÙ HỢP TRỰC QUAN từ một ảnh tĩnh 2D (tỷ lệ cổ, vai, thân, tay áo và độ tự nhiên khi ghép). Do ảnh đơn không có thông tin hiệu chuẩn tỷ lệ thực tế, hệ thống KHÔNG khẳng định size vật lý (S/M/L/XL) hay độ vừa vòng ngực thực tế nếu chưa có chiều cao, số đo cơ thể và bảng size chuẩn của sản phẩm."
+  },
+  "validation": {
+    "is_valid": true,
+    "severity": "ok",
+    "issues": [],
+    "metrics": {
+      "people_count": 1,
+      "shoulder_width_px": 184.0,
+      "shoulder_width_frac": 0.27,
+      "torso_height_px": 282.8,
+      "shoulder_tilt_deg": 1.3,
+      "spine_lean_deg": 0.7,
+      "shoulder_torso_ratio": 0.651,
+      "nose_yaw_frac": 0.016,
+      "face_symmetry_err": 0.042,
+      "min_elbow_deg": 163.8,
+      "min_wrist_hip_gap": 0.252
+    }
+  },
+  "garment_info": {
+    "garment_type": "gile",
+    "sleeve_type": "sleeveless",
+    "neckline_type": "gile_open",
+    "wear_mode": "layer",
+    "coordinate_space": "image_px",
+    "bbox": [
+      164,
+      20,
+      602,
+      698
+    ],
+    "landmarks": {
+      "neck_left": [
+        308.07,
+        24.0
+      ],
+      "neck_center": [
+        342.0,
+        21.33
+      ],
+      "neck_right": [
+        445.29,
+        22.29
+      ],
+      "shoulder_right": [
+        558.0,
+        74.0
+      ],
+      "cuff_right_outer": null,
+      "cuff_right_inner": null,
+      "armpit_right": [
+        567.0,
+        305.0
+      ],
+      "hem_right": [
+        507.21,
+        658.79
+      ],
+      "hem_left": [
+        270.14,
+        672.0
+      ],
+      "armpit_left": [
+        197.0,
+        305.0
+      ],
+      "cuff_left_inner": null,
+      "cuff_left_outer": null,
+      "shoulder_left": [
+        210.0,
+        74.0
+      ],
+      "neck_front_bottom": [
+        342.0,
+        21.33
+      ],
+      "neck_back_top": [
+        376.0,
+        20.0
+      ]
+    },
+    "visibility": {
+      "neck_left": "visible",
+      "neck_center": "visible",
+      "neck_right": "visible",
+      "shoulder_right": "visible",
+      "cuff_right_outer": "not_applicable",
+      "cuff_right_inner": "not_applicable",
+      "armpit_right": "visible",
+      "hem_right": "visible",
+      "hem_left": "visible",
+      "armpit_left": "visible",
+      "cuff_left_inner": "not_applicable",
+      "cuff_left_outer": "not_applicable",
+      "shoulder_left": "visible",
+      "neck_front_bottom": "visible",
+      "neck_back_top": "visible"
+    },
+    "confidence": {
+      "neck_left": 0.96,
+      "neck_center": 0.98,
+      "neck_right": 0.96,
+      "shoulder_right": 0.96,
+      "cuff_right_outer": 1.0,
+      "cuff_right_inner": 1.0,
+      "armpit_right": 0.96,
+      "hem_right": 0.96,
+      "hem_left": 0.96,
+      "armpit_left": 0.96,
+      "cuff_left_inner": 1.0,
+      "cuff_left_outer": 1.0,
+      "shoulder_left": 0.96,
+      "neck_front_bottom": 0.98,
+      "neck_back_top": 0.9
+    },
+    "diagnostics": {
+      "aspect_ratio": 0.647,
+      "upper_to_mid_width": 0.879,
+      "armhole_slope": -0.057,
+      "seam_ratio": 1.01,
+      "placket_ratio": 3.441,
+      "vneck_depth_frac": 0.181,
+      "bot_notch_fill": 0.55,
+      "hem_outer_frac": 0.912,
+      "multi_part_frac": 0.0,
+      "lower_outer_density": 0.854,
+      "top_center_fill": 0.994,
+      "dp_fit_cost": 0.0642,
+      "contour_neck_y": 20.0,
+      "rgb_front_neck_y": 21.33,
+      "neck_depth_shift_px": 1.33,
+      "inner_collar_area_frac": 0.0
+    }
+  }
+}

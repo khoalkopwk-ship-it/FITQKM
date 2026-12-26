@@ -1,0 +1,38 @@
+{
+  "tag": "improved",
+  "part_a_300_products": {
+    "total": 279,
+    "seg_ok_rate": 1.0,
+    "vest_sleeveless_recall": 0.6316,
+    "vest_gile_exact_recall": 0.5263,
+    "non_vest_false_positive": 0.0192,
+    "fallback_rate": 0.81,
+    "pilot_gt_30_mean_iou": 0.9927,
+    "pilot_gt_30_mean_dice": 0.9963,
+    "pilot_gt_vest_mean_iou": 0.9941,
+    "pilot_gt_vest_mean_dice": 0.997
+  },
+  "part_b_dip_900_pairs": {
+    "total": 837,
+    "ok_rate": 1.0,
+    "median_de2000_swatch": 0.269,
+    "p90_de2000_swatch": 1.0544,
+    "vest_fake_sleeve_rate": 0.4211
+  },
+  "part_c_catvton_40tc": {
+    "total": 40,
+    "pass_count": 22,
+    "pass_rate": 0.55,
+    "vest_pass_rate": 0.875,
+    "vest_fake_sleeve_rate": 0.125,
+    "plain_de2000_swatch_median": 1.1745,
+    "all_de2000_swatch_median": 1.4845,
+    "all_de2000_swatch_p90": 8.53,
+    "logo_ssim_mean": 0.3675,
+    "logo_edge_ret_mean": 0.888,
+    "plaid_pattern_pass_rate": 0.4615,
+    "warm_median_s": 22.174,
+    "peak_vram_mb": 5048.4,
+    "peak_ram_mb": 4083.5
+  }
+}

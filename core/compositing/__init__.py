@@ -1,1 +1,3 @@
 from .blend import COMPOSITE_METHODS, harmonize_lighting_lab, composite_tryon
+from .color_preserve import COLOR_PRESERVE_METHODS, apply_color_preservation
+from .detail_preserve import detect_graphic_logo_regions, apply_detail_and_logo_preservation

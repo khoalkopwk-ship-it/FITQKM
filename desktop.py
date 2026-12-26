@@ -11,7 +11,7 @@ from processing import analyze_person, analyze_product, save_result, read_image
 from core.controller import TryOnController, TryOnConfig
 from core.warping import WARP_METHODS
 from core.inpainting import INPAINT_METHODS
-from core.compositing import COMPOSITE_METHODS
+from core.compositing import COMPOSITE_METHODS, COLOR_PRESERVE_METHODS
 
 PRODUCT_METHODS = {
     "Hybrid (Stage 2C)": "hybrid",
@@ -187,6 +187,17 @@ class App(tk.Tk):
         self.comp_cb.set("edge_aware")
         self.comp_cb.pack(side="left", padx=(0, 8))
         self.controls.append((self.comp_cb, "readonly"))
+
+        ttk.Label(self.research_bar, text="Màu sắc:").pack(side="left", padx=(0, 2))
+        self.color_cb = ttk.Combobox(self.research_bar, values=list(COLOR_PRESERVE_METHODS), state="readonly", width=18)
+        self.color_cb.set("adaptive_cielab")
+        self.color_cb.pack(side="left", padx=(0, 8))
+        self.controls.append((self.color_cb, "readonly"))
+
+        self.detail_var = tk.BooleanVar(value=True)
+        cb_det = ttk.Checkbutton(self.research_bar, text="Bảo toàn Logo/Chữ", variable=self.detail_var)
+        cb_det.pack(side="left", padx=(0, 8))
+        self.controls.append((cb_det, "normal"))
 
         ttk.Label(self.research_bar, text="Rộng:").pack(side="left")
         self.width_var = tk.DoubleVar(value=1.0)
@@ -369,6 +380,8 @@ class App(tk.Tk):
         cfg = TryOnConfig(
             tryon_engine=eng_name,
             catvton_quality=cat_q,
+            color_preserve_method=self.color_cb.get(),
+            preserve_logo_detail=bool(self.detail_var.get()),
             product_method=PRODUCT_METHODS[self.product_method.get()],
             product_weights=self.product_weights,
             wear_mode=WEAR_MODES[self.wear_mode_cb.get()],
@@ -523,6 +536,9 @@ def main():
     p.add_argument("--warp", choices=list(WARP_METHODS), default="piecewise_affine")
     p.add_argument("--inpaint", choices=list(INPAINT_METHODS), default="skin_aware_hybrid")
     p.add_argument("--composite", choices=list(COMPOSITE_METHODS), default="edge_aware")
+    p.add_argument("--color-preserve", choices=list(COLOR_PRESERVE_METHODS), default="adaptive_cielab")
+    p.add_argument("--no-detail-preserve", action="store_true")
+    p.add_argument("--catvton-roi-crop", action="store_true", help="Dùng lại chế độ ROI crop Baseline")
     a = p.parse_args()
     if a.mask and not a.person:
         p.error("--mask cần --person")
@@ -533,6 +549,9 @@ def main():
         cfg = TryOnConfig(
             tryon_engine=a.engine,
             catvton_quality=a.quality,
+            catvton_full_frame=not a.catvton_roi_crop,
+            color_preserve_method=a.color_preserve,
+            preserve_logo_detail=not a.no_detail_preserve,
             product_method=a.product_method,
             product_weights=a.product_weights,
             wear_mode=a.wear_mode,
