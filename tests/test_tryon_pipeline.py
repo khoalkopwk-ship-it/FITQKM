@@ -6,7 +6,14 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from core.garment_analysis import analyze_garment, detect_landmarks_contour_only
-from core.human_analysis import validate_person_input, compute_body_anchors, HumanAnalysis
+from core.human_analysis import (
+    validate_person_input,
+    compute_body_anchors,
+    HumanAnalysis,
+    build_silhouette_geometry,
+    evaluate_live_capture_pose,
+    crop_clean_capture,
+)
 from core.warping import CoordTransform, WARP_METHODS, warp_garment, build_smart_agnostic_mask
 from core.occlusion import build_intermediate_masks
 from core.inpainting import INPAINT_METHODS, restore_exposed_regions
@@ -406,6 +413,90 @@ class Stage3To9Tests(unittest.TestCase):
             self.assertTrue(all(ac_b['overrides'].values()))
             diff = float(np.mean(np.abs(res_a.images['result'].astype(np.float32) - res_b.images['result'].astype(np.float32))))
             self.assertGreater(diff, 0.5)
+
+    def test_faceid_silhouette_guide_and_conditional_capture(self):
+        # 1. Silhouette geometry scales cleanly for 16:9, 4:3, and portrait cameras
+        for h, w in [(720, 1280), (480, 640), (1024, 768)]:
+            g = build_silhouette_geometry((h, w))
+            self.assertEqual(g.frame_w, w)
+            self.assertEqual(g.frame_h, h)
+            x0, y0, x1, y1 = g.crop_box
+            self.assertTrue(0 <= x0 < x1 <= w and 0 <= y0 < y1 <= h)
+            if w > h:
+                self.assertLess(x1 - x0, w)
+
+        # 2. Construct an ideal person standing squarely inside a 720x1280 silhouette
+        h, w = 720, 1280
+        g = build_silhouette_geometry((h, w))
+        cx, ty, gw, gh = g.cx, g.top_y, g.guide_w, g.guide_h
+
+        def _mk_pose(dx=0.0, scale=1.0, sh_tilt_px=0.0, elbow_in_px=0.0, wrist_in_px=0.0, people=1):
+            # In COCO frontal view: viewer-left = person's right_*, viewer-right = person's left_*
+            sh_half = 0.27 * gw * scale
+            hp_half = 0.17 * gw * scale
+            el_x = 0.36 * gw * scale - elbow_in_px
+            wr_x = 0.41 * gw * scale - wrist_in_px
+            sh_y = ty + 0.32 * gh
+            el_y = ty + 0.58 * gh
+            wr_y = ty + 0.82 * gh
+            hp_y = ty + 0.74 * gh
+            kps = {
+                'nose': {'x': cx + dx, 'y': ty + 0.13 * gh, 'conf': 0.96},
+                'left_eye': {'x': cx + dx + 0.03 * gw, 'y': ty + 0.10 * gh, 'conf': 0.95},
+                'right_eye': {'x': cx + dx - 0.03 * gw, 'y': ty + 0.10 * gh, 'conf': 0.95},
+                'left_ear': {'x': cx + dx + 0.06 * gw, 'y': ty + 0.12 * gh, 'conf': 0.92},
+                'right_ear': {'x': cx + dx - 0.06 * gw, 'y': ty + 0.12 * gh, 'conf': 0.92},
+                'right_shoulder': {'x': cx + dx - sh_half, 'y': sh_y, 'conf': 0.96},
+                'left_shoulder': {'x': cx + dx + sh_half, 'y': sh_y + sh_tilt_px, 'conf': 0.96},
+                'right_elbow': {'x': cx + dx - el_x, 'y': el_y, 'conf': 0.94},
+                'left_elbow': {'x': cx + dx + el_x, 'y': el_y, 'conf': 0.94},
+                'right_wrist': {'x': cx + dx - wr_x, 'y': wr_y, 'conf': 0.92},
+                'left_wrist': {'x': cx + dx + wr_x, 'y': wr_y, 'conf': 0.92},
+                'right_hip': {'x': cx + dx - hp_half, 'y': hp_y, 'conf': 0.94},
+                'left_hip': {'x': cx + dx + hp_half, 'y': hp_y, 'conf': 0.94},
+            }
+            return {'people': people, 'keypoints': kps, 'box': [cx - 0.5 * gw, ty, cx + 0.5 * gw, h], 'confidence': 0.95}
+
+        # Ideal inside-silhouette pose -> valid (green)
+        ev_ok = evaluate_live_capture_pose(_mk_pose(), (h, w), geom=g)
+        self.assertTrue(ev_ok.is_valid, ev_ok.issues)
+        self.assertEqual(ev_ok.status, 'valid')
+        self.assertTrue(all(ev_ok.checks.values()))
+
+        # No person / multiple people -> invalid (red)
+        ev_none = evaluate_live_capture_pose({'people': 0, 'keypoints': {}}, (h, w), geom=g)
+        self.assertFalse(ev_none.is_valid)
+        self.assertEqual(ev_none.status, 'invalid')
+        ev_two = evaluate_live_capture_pose(_mk_pose(people=2), (h, w), geom=g)
+        self.assertFalse(ev_two.is_valid)
+
+        # Shifted outside silhouette -> framing fails -> invalid (red)
+        ev_shift = evaluate_live_capture_pose(_mk_pose(dx=0.30 * gw), (h, w), geom=g)
+        self.assertFalse(ev_shift.is_valid)
+        self.assertFalse(ev_shift.checks['framing'])
+
+        # Standing too far -> framing fails
+        ev_far = evaluate_live_capture_pose(_mk_pose(scale=0.45), (h, w), geom=g)
+        self.assertFalse(ev_far.is_valid)
+        self.assertFalse(ev_far.checks['framing'])
+
+        # Tilted shoulders (>7.5 deg) -> upright fails
+        ev_tilt = evaluate_live_capture_pose(_mk_pose(sh_tilt_px=42.0), (h, w), geom=g)
+        self.assertFalse(ev_tilt.is_valid)
+        self.assertFalse(ev_tilt.checks['upright'])
+
+        # Hands tucked tightly on hips -> arms fail
+        ev_pocket = evaluate_live_capture_pose(_mk_pose(wrist_in_px=0.23 * gw), (h, w), geom=g)
+        self.assertFalse(ev_pocket.is_valid)
+        self.assertFalse(ev_pocket.checks['arms'])
+
+        # Clean 3:4 portrait crop output
+        dummy = np.zeros((h, w, 3), dtype=np.uint8)
+        cropped = crop_clean_capture(dummy, g, crop_portrait=True)
+        self.assertEqual(cropped.shape[0], h)
+        self.assertLess(cropped.shape[1], w)
+        full = crop_clean_capture(dummy, g, crop_portrait=False)
+        self.assertEqual(full.shape, (h, w, 3))
 
 
 if __name__ == '__main__':

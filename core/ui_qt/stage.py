@@ -191,6 +191,7 @@ class DropMediaCard(QFrame):
         btn_pick.clicked.connect(self.browseClicked.emit)
         hdr.addWidget(btn_pick)
         self.pick_btn = btn_pick
+        self.hdr_layout = hdr
         lay.addLayout(hdr)
 
         # Clickable thumbnail surface
@@ -214,6 +215,18 @@ class DropMediaCard(QFrame):
         self.actions_row = QHBoxLayout()
         self.actions_row.setSpacing(4)
         lay.addLayout(self.actions_row)
+
+    def add_header_action(self, text: str, icon_name: str, tooltip: str, callback) -> QPushButton:
+        b = QPushButton(text)
+        b.setObjectName("GhostBtn")
+        b.setIcon(svg_icon(icon_name, COLORS["accent-highlight"], 13))
+        b.setIconSize(QSize(13, 13))
+        b.setToolTip(tooltip)
+        b.setCursor(Qt.CursorShape.PointingHandCursor)
+        b.clicked.connect(callback)
+        idx = max(0, self.hdr_layout.count() - 1)
+        self.hdr_layout.insertWidget(idx, b)
+        return b
 
     def add_action_chip(self, text: str, icon_name: str, callback) -> QPushButton:
         b = QPushButton(text)

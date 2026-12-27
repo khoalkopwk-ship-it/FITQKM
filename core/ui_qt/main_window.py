@@ -50,6 +50,7 @@ from core.feedback_dataset import (
 from core.ui_qt.theme import COLORS, build_dark_palette, build_qss, np_to_qpixmap, svg_icon, ui_font
 from core.ui_qt.stage import DropMediaCard, ElidedLabel, SegmentedControl, StageCanvas, ToggleSwitch
 from core.ui_qt.editors import QtLightboxDialog, QtMaskEditorDialog, QtPoseEditorDialog
+from core.ui_qt.camera_capture import QtCameraCaptureDialog
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -334,6 +335,9 @@ class FitqkmMainWindow(QMainWindow):
         self.person_card = DropMediaCard("Người mẫu", "person", "Kéo thả ảnh người mẫu\nhoặc bấm để chọn")
         self.person_card.browseClicked.connect(lambda: self.choose_image("person"))
         self.person_card.fileDropped.connect(lambda p: self.load_image("person", p))
+        self.btn_cam_capture = self.person_card.add_header_action(
+            "Chụp", "camera", "Chụp ảnh người mẫu có điều kiện tư thế qua Webcam (kiểu FaceID)", self.open_camera_capture
+        )
         self.chip_pose = self.person_card.add_action_chip("Pose", "pose", self.open_pose_editor)
         self.chip_pmask = self.person_card.add_action_chip("Mask", "brush", self.open_person_mask_editor)
         self.chip_prot = self.person_card.add_action_chip("Bảo vệ", "shield", self.open_protect_mask_editor)
@@ -861,6 +865,11 @@ class FitqkmMainWindow(QMainWindow):
         bl.addWidget(btn_pick)
 
         if key == "person":
+            b_cam = QPushButton("Chụp Camera")
+            b_cam.setIcon(svg_icon("camera", COLORS["accent-highlight"], 13))
+            b_cam.setToolTip("Mở Webcam chụp ảnh có điều kiện tư thế kiểu FaceID")
+            b_cam.clicked.connect(self.open_camera_capture)
+            bl.addWidget(b_cam)
             b_m = QPushButton("Nạp file Mask")
             b_m.clicked.connect(self.choose_mask_file)
             b_y = QPushButton("Dùng YOLO")
@@ -1233,6 +1242,14 @@ class FitqkmMainWindow(QMainWindow):
             self.telemetry_lbl.setText(f"Đã chọn Ground Truth: {self.product_gt.name}")
 
     # ------------------------------------------------------------------ Interactive Editors
+    def open_camera_capture(self):
+        if self.busy:
+            return
+        QtCameraCaptureDialog(
+            self,
+            on_captured=lambda p: self.load_image("person", p),
+        ).exec()
+
     def open_pose_editor(self):
         if self.busy:
             return
@@ -1467,6 +1484,7 @@ class FitqkmMainWindow(QMainWindow):
         self.radius_cb.setEnabled(not busy)
         self.warn_pose_sw.setEnabled(not busy)
         self.person_card.pick_btn.setEnabled(not busy)
+        self.btn_cam_capture.setEnabled(not busy)
         self.product_card.pick_btn.setEnabled(not busy)
         if not busy:
             self._elapsed_timer.stop()
