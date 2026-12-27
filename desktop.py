@@ -43,6 +43,7 @@ def main():
     p.add_argument("--color-preserve", choices=list(COLOR_PRESERVE_METHODS), default="adaptive_cielab")
     p.add_argument("--no-detail-preserve", action="store_true")
     p.add_argument("--catvton-roi-crop", action="store_true", help="Dùng lại chế độ ROI crop Baseline")
+    p.add_argument("--catvton-remote-url", type=str, default=None, help="URL Kaggle/Remote GPU Worker cho CatVTON (mặc định None = offline)")
     a = p.parse_args()
 
     if a.mask and not a.person:
@@ -56,6 +57,7 @@ def main():
             tryon_engine=a.engine,
             catvton_quality=a.quality,
             catvton_full_frame=not a.catvton_roi_crop,
+            catvton_remote_url=a.catvton_remote_url,
             color_preserve_method=a.color_preserve,
             preserve_logo_detail=not a.no_detail_preserve,
             product_method=a.product_method,

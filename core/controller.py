@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from time import perf_counter
 import json
+import os
 import psutil
 import numpy as np
 from PIL import Image
@@ -29,6 +30,7 @@ class TryOnConfig:
     catvton_seed: int = 42
     catvton_full_frame: bool = True  # True matches CatVTON mix-48k-1024 spatial scale (fixes black->beige drift!)
     catvton_steps: int | None = None
+    catvton_remote_url: str | None = None  # Optional Kaggle/Remote GPU worker URL (None = 100% offline local)
     color_preserve_method: str = 'adaptive_cielab'  # one of COLOR_PRESERVE_METHODS
     preserve_logo_detail: bool = True
     product_method: str = 'hybrid'
@@ -170,9 +172,10 @@ class TryOnController:
             )
             warped_logo_mask = wl['warped_alpha'] > 127
 
+        remote_url = (cfg.catvton_remote_url or os.environ.get('FITQKM_CATVTON_URL') or '').strip() or None
         effective_engine = cfg.tryon_engine
         if effective_engine == 'auto':
-            effective_engine = 'catvton' if catvton_available() else 'classic_dip'
+            effective_engine = 'catvton' if (remote_url or catvton_available()) else 'classic_dip'
 
         color_preserve_meta = {'method': cfg.color_preserve_method, 'applied': False}
         detail_preserve_meta = {'applied': False, 'components_fused': 0}
@@ -188,26 +191,49 @@ class TryOnController:
             )
             timings['smart_mask'] = round(perf_counter() - t0, 4)
 
-            step(68, f'Chạy CatVTON Offline ({cfg.catvton_quality}, {effective_mode})...')
-            t0 = perf_counter()
+            if remote_url:
+                step(68, f'Gửi sang Kaggle GPU Worker ({cfg.catvton_quality}, {effective_mode})...')
+                t0 = perf_counter()
 
-            def _cat_prog(cur, total):
-                pct = 68 + int(round(20.0 * cur / max(1, total)))
-                step(pct, f'CatVTON denoising bước {cur}/{total}...')
+                def _cat_prog(cur, total):
+                    pct = 68 + int(round(20.0 * cur / max(1, total)))
+                    step(pct, f'Kaggle GPU đang xử lý CatVTON ({cur}/{total})...')
 
-            cat_out = catvton_engine.synthesize(
-                person_rgb=person_rgb,
-                product_rgb=prod_rgb,
-                product_mask=prod_mask,
-                agnostic_mask=smart['agnostic_mask'],
-                protected_mask=smart['protected_region_mask'],
-                upper_roi=None if cfg.catvton_full_frame else smart['upper_roi'],
-                quality=cfg.catvton_quality,
-                num_inference_steps=cfg.catvton_steps,
-                seed=cfg.catvton_seed,
-                progress_cb=_cat_prog,
-                cancel_check=self._check_cancel,
-            )
+                cat_out = catvton_engine.synthesize_remote(
+                    remote_url=remote_url,
+                    person_rgb=person_rgb,
+                    product_rgb=prod_rgb,
+                    product_mask=prod_mask,
+                    agnostic_mask=smart['agnostic_mask'],
+                    protected_mask=smart['protected_region_mask'],
+                    upper_roi=None if cfg.catvton_full_frame else smart['upper_roi'],
+                    quality=cfg.catvton_quality,
+                    num_inference_steps=cfg.catvton_steps,
+                    seed=cfg.catvton_seed,
+                    progress_cb=_cat_prog,
+                    cancel_check=self._check_cancel,
+                )
+            else:
+                step(68, f'Chạy CatVTON Offline ({cfg.catvton_quality}, {effective_mode})...')
+                t0 = perf_counter()
+
+                def _cat_prog(cur, total):
+                    pct = 68 + int(round(20.0 * cur / max(1, total)))
+                    step(pct, f'CatVTON denoising bước {cur}/{total}...')
+
+                cat_out = catvton_engine.synthesize(
+                    person_rgb=person_rgb,
+                    product_rgb=prod_rgb,
+                    product_mask=prod_mask,
+                    agnostic_mask=smart['agnostic_mask'],
+                    protected_mask=smart['protected_region_mask'],
+                    upper_roi=None if cfg.catvton_full_frame else smart['upper_roi'],
+                    quality=cfg.catvton_quality,
+                    num_inference_steps=cfg.catvton_steps,
+                    seed=cfg.catvton_seed,
+                    progress_cb=_cat_prog,
+                    cancel_check=self._check_cancel,
+                )
             timings['catvton_synthesis'] = round(perf_counter() - t0, 4)
 
             step(90, 'Bảo toàn màu sắc CIELAB & chi tiết logo/hình in...')
@@ -347,6 +373,7 @@ class TryOnController:
             'catvton_full_frame': bool(cfg.catvton_full_frame),
             'catvton_steps': cfg.catvton_steps if cfg.catvton_steps is not None else (20 if cfg.catvton_quality == 'fast' else 35),
             'catvton_seed': int(cfg.catvton_seed),
+            'catvton_remote_url': remote_url,
             'product_method': 'manual_override' if product_mask_override is not None else cfg.product_method,
             'person_radius': int(cfg.person_radius),
             'wear_mode_requested': cfg.wear_mode,

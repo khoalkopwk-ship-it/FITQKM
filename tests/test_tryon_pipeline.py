@@ -498,6 +498,98 @@ class Stage3To9Tests(unittest.TestCase):
         full = crop_clean_capture(dummy, g, crop_portrait=False)
         self.assertEqual(full.shape, (h, w, 3))
 
+    def test_remote_catvton_client_and_controller_loopback(self):
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        import json
+        import threading
+        from core.warping import (
+            catvton_engine,
+            check_remote_catvton,
+            decode_mask_png_b64,
+            decode_rgb_png_b64,
+            encode_rgb_png_b64,
+        )
+        from core.controller import TryOnController, TryOnConfig
+
+        class _MockWorkerHandler(BaseHTTPRequestHandler):
+            def log_message(self, fmt, *args):
+                pass
+
+            def do_GET(self):
+                raw = json.dumps({"status": "ok", "gpu": "Tesla T4", "vram_gb": 15.0, "loaded": True}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+            def do_POST(self):
+                length = int(self.headers.get("Content-Length", "0"))
+                req = json.loads(self.rfile.read(length).decode("utf-8"))
+                person = decode_rgb_png_b64(req["person_png_b64"])
+                agnostic = decode_mask_png_b64(req["agnostic_mask_b64"])
+                out = person.copy()
+                # Deliberately alter both agnostic region AND top-left corner to prove local hard-lock protects it
+                out[agnostic] = [42, 92, 148]
+                out[:20, :20] = [255, 0, 255]
+                resp = {
+                    "final_rgb_b64": encode_rgb_png_b64(out),
+                    "raw_catvton_rgb_b64": encode_rgb_png_b64(out),
+                    "meta": {"engine": "catvton_mix48k_1024", "seconds": 0.42, "peak_vram_mb": 4850.0, "garment_delta_e_ab": 1.2},
+                }
+                raw = json.dumps(resp).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _MockWorkerHandler)
+        port = server.server_address[1]
+        t = threading.Thread(target=server.serve_forever, daemon=True)
+        t.start()
+        try:
+            url = f"http://127.0.0.1:{port}"
+            health = check_remote_catvton(url)
+            self.assertEqual(health["status"], "ok")
+            self.assertEqual(health["gpu"], "Tesla T4")
+
+            rgb_prod, mask_prod = _make_synth_garment(sleeveless=False)
+            person_rgb, h_obj = _make_mock_human()
+            prot = np.zeros((320, 240), dtype=bool)
+            prot[:20, :20] = True
+
+            # Direct synthesize_remote verifies local DIP protection enforces diff == 0
+            rem = catvton_engine.synthesize_remote(
+                url, person_rgb, rgb_prod, mask_prod, h_obj.worn_garment_mask, prot, quality="fast", num_inference_steps=10
+            )
+            self.assertEqual(rem["meta"]["protected_max_abs_diff"], 0)
+            self.assertFalse(rem["meta"]["offline"])
+            self.assertTrue(np.array_equal(rem["final_rgb"][prot], person_rgb[prot]))
+
+            # Full TryOnController E2E using remote URL
+            with tempfile.TemporaryDirectory() as td:
+                tdp = Path(td)
+                p_path = tdp / "person.png"
+                g_path = tdp / "product.png"
+                Image.fromarray(person_rgb).save(p_path)
+                Image.fromarray(rgb_prod).save(g_path)
+                ctrl = TryOnController()
+                cfg = TryOnConfig(tryon_engine="catvton", catvton_remote_url=url, catvton_steps=10)
+                res = ctrl.run(
+                    p_path, g_path, config=cfg,
+                    pose_override=h_obj.pose,
+                    person_mask_override=h_obj.worn_garment_mask,
+                    product_mask_override=mask_prod,
+                    user_protect_mask=prot,
+                )
+                self.assertEqual(res.meta["tryon_engine"], "catvton")
+                self.assertEqual(res.meta["applied_config"]["catvton_remote_url"], url)
+                self.assertEqual(res.meta["composite_meta"]["protected_max_abs_diff"], 0)
+        finally:
+            server.shutdown()
+            server.server_close()
+
 
 if __name__ == '__main__':
     unittest.main()

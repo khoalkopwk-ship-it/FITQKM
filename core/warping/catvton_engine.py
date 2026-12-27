@@ -21,7 +21,11 @@ Architecture:
 """
 from pathlib import Path
 from time import perf_counter
+import base64
+import json
 import threading
+import urllib.error
+import urllib.request
 import cv2
 import numpy as np
 
@@ -613,6 +617,183 @@ class CatVTONEngine:
                     "offline": True,
                 },
             }
+
+    def synthesize_remote(
+        self,
+        remote_url: str,
+        person_rgb: np.ndarray,
+        product_rgb: np.ndarray,
+        product_mask: np.ndarray,
+        agnostic_mask: np.ndarray,
+        protected_mask: np.ndarray,
+        upper_roi=None,
+        quality: str = "fast",
+        num_inference_steps: int | None = None,
+        guidance_scale: float | None = None,
+        seed: int = 42,
+        progress_cb=None,
+        cancel_check=None,
+        timeout_s: float = 300.0,
+    ):
+        """Offload ONLY the CatVTON synthesis step to a remote GPU worker (e.g. Kaggle T4)
+        while keeping 100% of FITQKM Desktop UI, preprocessing, and postprocessing local.
+        """
+        base = normalize_remote_url(remote_url)
+        preset = QUALITY_PRESETS.get(quality, QUALITY_PRESETS["fast"])
+        steps = int(num_inference_steps or preset["steps"])
+        cfg_scale = float(guidance_scale if guidance_scale is not None else preset["guidance_scale"])
+
+        t0 = perf_counter()
+        if cancel_check:
+            cancel_check()
+        if progress_cb:
+            progress_cb(1, steps)
+
+        payload = {
+            "person_png_b64": encode_rgb_png_b64(person_rgb),
+            "product_png_b64": encode_rgb_png_b64(product_rgb),
+            "product_mask_b64": encode_mask_png_b64(product_mask),
+            "agnostic_mask_b64": encode_mask_png_b64(agnostic_mask),
+            "protected_mask_b64": encode_mask_png_b64(protected_mask),
+            "upper_roi": list(upper_roi) if upper_roi is not None else None,
+            "quality": quality,
+            "num_inference_steps": steps,
+            "guidance_scale": cfg_scale,
+            "seed": int(seed),
+        }
+        body = json.dumps(payload).encode("utf-8")
+        req = urllib.request.Request(
+            f"{base}/synthesize",
+            data=body,
+            method="POST",
+            headers={
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "User-Agent": "FITQKM-Client/1.0",
+            },
+        )
+        if progress_cb:
+            progress_cb(max(1, steps // 3), steps)
+        try:
+            with urllib.request.urlopen(req, timeout=float(timeout_s)) as resp:
+                raw = resp.read().decode("utf-8")
+        except urllib.error.HTTPError as e:
+            detail = ""
+            try:
+                detail = e.read().decode("utf-8", errors="ignore")[:300]
+            except Exception:
+                pass
+            raise RuntimeError(f"Kaggle GPU Worker trả về lỗi HTTP {e.code}: {detail or e.reason}") from e
+        except urllib.error.URLError as e:
+            raise ConnectionError(
+                f"Không kết nối được Kaggle GPU Worker tại {base}: {e.reason}. "
+                "Hãy kiểm tra notebook Kaggle vẫn đang chạy và URL tunnel còn hiệu lực."
+            ) from e
+
+        if cancel_check:
+            cancel_check()
+
+        data = json.loads(raw)
+        if "final_rgb_b64" not in data:
+            raise RuntimeError(f"Phản hồi từ Kaggle GPU Worker thiếu trường final_rgb_b64: {data.get('error', '')}")
+
+        final_rgb = decode_rgb_png_b64(data["final_rgb_b64"])
+        raw_out = decode_rgb_png_b64(data["raw_catvton_rgb_b64"]) if data.get("raw_catvton_rgb_b64") else final_rgb.copy()
+        if final_rgb.shape != person_rgb.shape:
+            final_rgb = cv2.resize(final_rgb, (person_rgb.shape[1], person_rgb.shape[0]), interpolation=cv2.INTER_CUBIC)
+        if raw_out.shape != person_rgb.shape:
+            raw_out = cv2.resize(raw_out, (person_rgb.shape[1], person_rgb.shape[0]), interpolation=cv2.INTER_CUBIC)
+
+        # Re-enforce local DIP hard protection so protected_max_abs_diff == 0 is guaranteed locally
+        prot = np.asarray(protected_mask, dtype=bool)
+        final_rgb[prot] = person_rgb[prot]
+        prot_diff = int(np.max(np.abs(final_rgb[prot].astype(np.int16) - person_rgb[prot].astype(np.int16)))) if prot.any() else 0
+
+        if progress_cb:
+            progress_cb(steps, steps)
+
+        remote_meta = dict(data.get("meta") or {})
+        dt = perf_counter() - t0
+        orig_h, orig_w = person_rgb.shape[:2]
+        roi = remote_meta.get("roi") or ([int(v) for v in upper_roi] if upper_roi is not None else [0, 0, orig_w, orig_h])
+        remote_meta.update({
+            "engine": remote_meta.get("engine", "catvton_mix48k_1024"),
+            "quality": quality,
+            "resolution": remote_meta.get("resolution", f"{preset['width']}x{preset['height']}"),
+            "roi": roi,
+            "steps": steps,
+            "guidance_scale": cfg_scale,
+            "seed": int(seed),
+            "seconds": round(dt, 3),
+            "remote_seconds": remote_meta.get("seconds"),
+            "protected_max_abs_diff": prot_diff,
+            "garment_delta_e_ab": float(remote_meta.get("garment_delta_e_ab", 0.0)),
+            "peak_vram_mb": float(remote_meta.get("peak_vram_mb", 0.0)),
+            "offline": False,
+            "remote_url": base,
+        })
+        return {
+            "final_rgb": final_rgb,
+            "raw_catvton_rgb": raw_out,
+            "product_canvas": None,
+            "meta": remote_meta,
+        }
+
+
+def normalize_remote_url(url: str) -> str:
+    cleaned = (url or "").strip().rstrip("/")
+    if not cleaned.startswith(("http://", "https://")):
+        raise ValueError("URL Remote CatVTON cần bắt đầu bằng http:// hoặc https://")
+    return cleaned
+
+
+def encode_rgb_png_b64(rgb: np.ndarray) -> str:
+    bgr = cv2.cvtColor(np.ascontiguousarray(rgb, dtype=np.uint8), cv2.COLOR_RGB2BGR)
+    ok, buf = cv2.imencode(".png", bgr, [int(cv2.IMWRITE_PNG_COMPRESSION), 3])
+    if not ok:
+        raise RuntimeError("Không mã hóa được ảnh RGB PNG.")
+    return base64.b64encode(buf.tobytes()).decode("ascii")
+
+
+def decode_rgb_png_b64(b64_str: str) -> np.ndarray:
+    arr = np.frombuffer(base64.b64decode(b64_str), dtype=np.uint8)
+    bgr = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+    if bgr is None:
+        raise ValueError("Không giải mã được ảnh RGB từ dữ liệu base64.")
+    return np.ascontiguousarray(bgr[:, :, ::-1])
+
+
+def encode_mask_png_b64(mask: np.ndarray) -> str:
+    m_u8 = (np.asarray(mask, dtype=bool).astype(np.uint8) * 255)
+    ok, buf = cv2.imencode(".png", m_u8, [int(cv2.IMWRITE_PNG_COMPRESSION), 6])
+    if not ok:
+        raise RuntimeError("Không mã hóa được mask PNG.")
+    return base64.b64encode(buf.tobytes()).decode("ascii")
+
+
+def decode_mask_png_b64(b64_str: str) -> np.ndarray:
+    arr = np.frombuffer(base64.b64decode(b64_str), dtype=np.uint8)
+    m = cv2.imdecode(arr, cv2.IMREAD_GRAYSCALE)
+    if m is None:
+        raise ValueError("Không giải mã được mask từ dữ liệu base64.")
+    return m >= 128
+
+
+def check_remote_catvton(remote_url: str, timeout_s: float = 10.0) -> dict:
+    """Ping GET <remote_url>/health to verify Kaggle GPU CatVTON Worker connectivity."""
+    base = normalize_remote_url(remote_url)
+    req = urllib.request.Request(
+        f"{base}/health",
+        method="GET",
+        headers={"Accept": "application/json", "User-Agent": "FITQKM-Client/1.0"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=float(timeout_s)) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        raise ConnectionError(f"Worker trả lỗi HTTP {e.code}: {e.reason}") from e
+    except urllib.error.URLError as e:
+        raise ConnectionError(f"Không kết nối được tới {base}: {e.reason}") from e
 
 
 catvton_engine = CatVTONEngine()

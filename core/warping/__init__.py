@@ -9,6 +9,11 @@ from .catvton_engine import (
     build_smart_agnostic_mask,
     catvton_available,
     catvton_engine,
+    check_remote_catvton,
+    encode_rgb_png_b64,
+    decode_rgb_png_b64,
+    encode_mask_png_b64,
+    decode_mask_png_b64,
 )
 
 __all__ = [
@@ -20,4 +25,9 @@ __all__ = [
     "build_smart_agnostic_mask",
     "catvton_available",
     "catvton_engine",
+    "check_remote_catvton",
+    "encode_rgb_png_b64",
+    "decode_rgb_png_b64",
+    "encode_mask_png_b64",
+    "decode_mask_png_b64",
 ]

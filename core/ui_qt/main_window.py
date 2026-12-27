@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QGridLayout,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QMainWindow,
     QMessageBox,
     QPlainTextEdit,
@@ -37,7 +38,7 @@ from PySide6.QtWidgets import (
 
 from processing import analyze_person, analyze_product, read_image, save_result
 from core.controller import TryOnConfig, TryOnController
-from core.warping import WARP_METHODS
+from core.warping import WARP_METHODS, check_remote_catvton
 from core.inpainting import INPAINT_METHODS
 from core.compositing import COLOR_PRESERVE_METHODS, COMPOSITE_METHODS
 from core.human_analysis.body import pose_model
@@ -702,6 +703,35 @@ class FitqkmMainWindow(QMainWindow):
         self.engine_desc.setWordWrap(True)
         body.addWidget(self.engine_desc)
 
+        # Optional Kaggle/Remote GPU CatVTON Worker (empty = 100% Offline Local)
+        self.remote_box = QFrame()
+        self.remote_box.setObjectName("PanelCard")
+        rblay = QVBoxLayout(self.remote_box)
+        rblay.setContentsMargins(8, 6, 8, 7)
+        rblay.setSpacing(5)
+        rblay.addWidget(self._field_label("Kaggle GPU Worker (Trống = Offline)"))
+        r_url = QHBoxLayout()
+        r_url.setSpacing(4)
+        self.remote_url_edit = QLineEdit()
+        self.remote_url_edit.setPlaceholderText("https://xxxx.trycloudflare.com")
+        self.remote_url_edit.setToolTip(
+            "Dán URL từ kaggle_catvton_server.py để đẩy riêng bước CatVTON lên GPU Kaggle T4.\n"
+            "Để trống để chạy 100% Offline trên máy local."
+        )
+        self.remote_url_edit.textChanged.connect(self._on_remote_url_changed)
+        r_url.addWidget(self.remote_url_edit, 1)
+        self.btn_test_remote = QPushButton("Kết nối")
+        self.btn_test_remote.setObjectName("MiniChip")
+        self.btn_test_remote.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_test_remote.clicked.connect(self._test_remote_worker)
+        r_url.addWidget(self.btn_test_remote)
+        rblay.addLayout(r_url)
+        self.remote_status_lbl = QLabel("Chế độ Offline Local (không gửi dữ liệu ra ngoài)")
+        self.remote_status_lbl.setObjectName("HintLabel")
+        self.remote_status_lbl.setWordWrap(True)
+        rblay.addWidget(self.remote_status_lbl)
+        body.addWidget(self.remote_box)
+
         body.addWidget(self._divider())
 
         body.addWidget(self._section_title("Chế độ mặc"))
@@ -1032,12 +1062,52 @@ class FitqkmMainWindow(QMainWindow):
         else:
             self.engine_desc.setText('<div style="line-height: 138%;">Classic DIP Baseline (~1.5s · 155 MB VRAM, chạy CPU được). Bật đủ Warp / Inpaint / Composite.</div>')
 
+        self.remote_box.setVisible(is_cat)
+        self.remote_url_edit.setEnabled(is_cat and not self.busy)
+        self.btn_test_remote.setEnabled(is_cat and not self.busy)
         self.cat_frame_seg.set_enabled_all(is_cat and not self.busy)
         self.cat_steps_sp.setEnabled(is_cat and not self.busy)
         self.cat_seed_sp.setEnabled(is_cat and not self.busy)
         self.inpaint_cb.setEnabled((not is_cat) and not self.busy)
         self.comp_cb.setEnabled((not is_cat) and not self.busy)
         self._refresh_ready_state()
+
+    def _on_remote_url_changed(self, text: str):
+        url = (text or "").strip()
+        if not url:
+            self.remote_status_lbl.setText("Chế độ Offline Local (không gửi dữ liệu ra ngoài)")
+            self.remote_status_lbl.setStyleSheet("")
+            self.hw_pill.setText(self._detect_hw_label())
+        else:
+            self.remote_status_lbl.setText("Đã nhập URL — bấm 'Kết nối' để kiểm tra Kaggle GPU")
+            self.remote_status_lbl.setStyleSheet(f"color: {COLORS['accent-highlight']};")
+        self._refresh_ready_state()
+
+    def _test_remote_worker(self):
+        url = self.remote_url_edit.text().strip()
+        if not url:
+            self.remote_status_lbl.setText("Chế độ Offline Local (ô URL đang trống)")
+            self.remote_status_lbl.setStyleSheet("")
+            self.hw_pill.setText(self._detect_hw_label())
+            return
+        self.btn_test_remote.setEnabled(False)
+        self.remote_status_lbl.setText("Đang kiểm tra kết nối tới Kaggle GPU Worker...")
+        self.remote_status_lbl.setStyleSheet(f"color: {COLORS['accent-highlight']};")
+        QApplication.processEvents()
+        try:
+            info = check_remote_catvton(url, timeout_s=10.0)
+            gpu = info.get("gpu", "GPU")
+            vram = info.get("vram_gb", 0)
+            loaded = "đã nạp sẵn" if info.get("loaded") else "chưa nạp"
+            self.remote_status_lbl.setText(f"✓ Kết nối OK · {gpu} ({vram} GB · {loaded})")
+            self.remote_status_lbl.setStyleSheet(f"color: {COLORS['status-ok']};")
+            self.hw_pill.setText(f"Remote · {gpu.replace('NVIDIA ', '')}")
+            self.telemetry_lbl.setText(f"Đã kết nối Kaggle GPU Worker ({gpu}) — giao diện & camera giữ nguyên 100% trên máy local.")
+        except Exception as e:
+            self.remote_status_lbl.setText(f"✕ Lỗi kết nối: {str(e)[:90]}")
+            self.remote_status_lbl.setStyleSheet(f"color: {COLORS['status-error']};")
+        finally:
+            self.btn_test_remote.setEnabled(not self.busy)
 
     def _reset_defaults(self):
         self.engine_seg.set_value("catvton_fast", emit=True)
@@ -1047,6 +1117,7 @@ class FitqkmMainWindow(QMainWindow):
         self.cat_frame_seg.set_value("full")
         self.cat_steps_sp.setValue(20)
         self.cat_seed_sp.setValue(42)
+        self.remote_url_edit.clear()
         self.warp_cb.setCurrentText("piecewise_affine")
         self.inpaint_cb.setCurrentText("skin_aware_hybrid")
         self.comp_cb.setCurrentText("edge_aware")
@@ -1490,6 +1561,8 @@ class FitqkmMainWindow(QMainWindow):
             self._elapsed_timer.stop()
             self._on_engine_changed(self.engine_seg.value())
         else:
+            self.remote_url_edit.setEnabled(False)
+            self.btn_test_remote.setEnabled(False)
             self.cat_frame_seg.set_enabled_all(False)
             self.cat_steps_sp.setEnabled(False)
             self.cat_seed_sp.setEnabled(False)
@@ -1570,6 +1643,7 @@ class FitqkmMainWindow(QMainWindow):
             catvton_full_frame=(self.cat_frame_seg.value() == "full"),
             catvton_steps=int(self.cat_steps_sp.value()),
             catvton_seed=int(self.cat_seed_sp.value()),
+            catvton_remote_url=(self.remote_url_edit.text().strip() or None),
             color_preserve_method=self.color_cb.currentData(),
             preserve_logo_detail=bool(self.detail_sw.isChecked()),
             product_method=self.prod_method_cb.currentData(),
@@ -1635,7 +1709,7 @@ class FitqkmMainWindow(QMainWindow):
             cm = res.meta.get("composite_meta", {})
             de = cm.get("garment_delta_e_ab", cm.get("color_preservation", {}).get("delta_e_after", "—"))
             eng_txt = (
-                f"CatVTON({'Full' if ac.get('catvton_full_frame') else 'ROI'}, {ac.get('catvton_steps')}st)"
+                f"CatVTON{'-Kaggle' if ac.get('catvton_remote_url') else ''}({'Full' if ac.get('catvton_full_frame') else 'ROI'}, {ac.get('catvton_steps')}st)"
                 if ac.get("tryon_engine") == "catvton"
                 else f"ClassicDIP({ac.get('warp_method')}/{ac.get('composite_method')})"
             )
