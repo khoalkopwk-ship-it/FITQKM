@@ -6,3 +6,6 @@ __pycache__/
 
 # Large pretrained weights (>100MB GitHub limit)
 models/pretrained/
+
+# Local webcam captures (privacy)
+captures/
