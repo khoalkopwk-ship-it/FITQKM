@@ -6,7 +6,7 @@ Hệ thống chạy offline trên máy có GPU NVIDIA (ví dụ RTX 3060 12 GB).
 
 ## 1. Công nghệ và mô hình sử dụng
 
-- **Giao diện desktop:** PySide6, QPainter, hệ thống màu Dark Graphite định nghĩa trong `design-system/fitqkm/tokens.json`.
+- **Giao diện desktop:** PySide6, QPainter, bảng màu Dark Graphite (`core/ui_qt/theme.py`).
 - **Xử lý ảnh cổ điển:** OpenCV, SciPy, NumPy, Pillow.
 - **Tách nền sản phẩm:** ResNet18-UNet 384 (tự huấn luyện) kết hợp tinh chỉnh biên Guided Filter và cơ chế dự phòng Flood Fill / LAB / GrabCut.
 - **Phân vùng người và khung xương:** YOLO26s-seg huấn luyện lại trên tập dữ liệu nam tư thế chuẩn (370 ảnh) và YOLO26n-pose (17 khớp COCO).
