@@ -157,7 +157,7 @@ class FitqkmMainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle("FITQKM · AI Virtual Try-On Studio (Offline · HCMUTE DIP)")
         self.resize(1320, 860)
-        self.setMinimumSize(960, 660)
+        self.setMinimumSize(1020, 660)
 
         self.controller = TryOnController()
         self._thread: QThread | None = None
@@ -302,16 +302,18 @@ class FitqkmMainWindow(QMainWindow):
     def _build_left_rail(self) -> QFrame:
         self.left_rail = QFrame()
         self.left_rail.setObjectName("LeftRail")
-        self.left_rail.setFixedWidth(226)
+        self.left_rail.setFixedWidth(256)
 
         rlay = QVBoxLayout(self.left_rail)
-        rlay.setContentsMargins(8, 10, 8, 10)
+        rlay.setContentsMargins(10, 10, 6, 10)
         rlay.setSpacing(8)
 
         # Header + collapse toggle
         hdr = QHBoxLayout()
+        hdr.setContentsMargins(0, 0, 4, 0)
         lbl = QLabel("Đầu vào")
         lbl.setObjectName("SectionTitle")
+        self.left_rail_title = lbl
         hdr.addWidget(lbl)
         hdr.addStretch()
         self.btn_collapse_rail = QPushButton()
@@ -330,7 +332,7 @@ class FitqkmMainWindow(QMainWindow):
         self.left_scroll_body = QWidget()
         self.left_scroll_body.setObjectName("ScrollBody")
         body = QVBoxLayout(self.left_scroll_body)
-        body.setContentsMargins(0, 0, 0, 0)
+        body.setContentsMargins(0, 0, 6, 0)
         body.setSpacing(8)
 
         self.person_card = DropMediaCard("Người mẫu", "person", "Kéo thả ảnh người mẫu\nhoặc bấm để chọn")
@@ -674,7 +676,7 @@ class FitqkmMainWindow(QMainWindow):
     def _build_right_inspector(self) -> QFrame:
         insp = QFrame()
         insp.setObjectName("RightInspector")
-        insp.setFixedWidth(308)
+        insp.setFixedWidth(296)
         ilay = QVBoxLayout(insp)
         ilay.setContentsMargins(0, 0, 0, 0)
         ilay.setSpacing(0)
@@ -1024,7 +1026,8 @@ class FitqkmMainWindow(QMainWindow):
     def _toggle_left_rail(self):
         collapsed = self.left_scroll.isVisible()
         self.left_scroll.setVisible(not collapsed)
-        self.left_rail.setFixedWidth(44 if collapsed else 226)
+        self.left_rail_title.setVisible(not collapsed)
+        self.left_rail.setFixedWidth(44 if collapsed else 256)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)

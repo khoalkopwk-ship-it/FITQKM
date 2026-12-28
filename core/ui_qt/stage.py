@@ -173,11 +173,11 @@ class DropMediaCard(QFrame):
         self._pixmap: QPixmap | None = None
 
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(7, 7, 7, 7)
-        lay.setSpacing(5)
+        lay.setContentsMargins(8, 8, 8, 8)
+        lay.setSpacing(6)
 
         hdr = QHBoxLayout()
-        hdr.setSpacing(6)
+        hdr.setSpacing(4)
         ico = QLabel()
         ico.setPixmap(svg_icon(icon_name, COLORS["accent-highlight"], 14).pixmap(14, 14))
         hdr.addWidget(ico)
@@ -187,6 +187,7 @@ class DropMediaCard(QFrame):
         hdr.addStretch()
         btn_pick = QPushButton("Chọn")
         btn_pick.setObjectName("GhostBtn")
+        btn_pick.setStyleSheet("padding: 3px 6px;")
         btn_pick.setCursor(Qt.CursorShape.PointingHandCursor)
         btn_pick.clicked.connect(self.browseClicked.emit)
         hdr.addWidget(btn_pick)
@@ -219,6 +220,7 @@ class DropMediaCard(QFrame):
     def add_header_action(self, text: str, icon_name: str, tooltip: str, callback) -> QPushButton:
         b = QPushButton(text)
         b.setObjectName("GhostBtn")
+        b.setStyleSheet("padding: 3px 6px;")
         b.setIcon(svg_icon(icon_name, COLORS["accent-highlight"], 13))
         b.setIconSize(QSize(13, 13))
         b.setToolTip(tooltip)
@@ -231,6 +233,7 @@ class DropMediaCard(QFrame):
     def add_action_chip(self, text: str, icon_name: str, callback) -> QPushButton:
         b = QPushButton(text)
         b.setObjectName("MiniChip")
+        b.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         b.setIcon(svg_icon(icon_name, COLORS["text-secondary"], 12))
         b.setIconSize(QSize(12, 12))
         b.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -547,9 +550,9 @@ class StageCanvas(QWidget):
             p.setFont(ui_font(12))
             p.drawText(full, Qt.AlignmentFlag.AlignCenter, "Chưa có hình ảnh hiển thị")
             return
-        cw = min(230.0, max(150.0, full.width() * 0.34))
+        cw = min(230.0, max(168.0, (full.width() - 48.0) * 0.46))
         ch = min(220.0, max(150.0, full.height() * 0.48))
-        gap = 18.0
+        gap = 14.0
         total_w = cw * 2 + gap
         x0 = full.center().x() - total_w * 0.5
         y0 = full.center().y() - ch * 0.5 - 12
@@ -566,11 +569,11 @@ class StageCanvas(QWidget):
             ic_pix = svg_icon(icon_name, COLORS["accent-highlight"], 26).pixmap(26, 26)
             p.drawPixmap(int(rect.center().x() - 13), int(rect.top() + 34), ic_pix)
             p.setPen(QColor(COLORS["text-primary"]))
-            p.setFont(ui_font(13, bold=True))
-            p.drawText(QRectF(rect.left() + 10, rect.top() + 74, rect.width() - 20, 24), Qt.AlignmentFlag.AlignCenter, title)
+            p.setFont(ui_font(12, bold=True))
+            p.drawText(QRectF(rect.left() + 8, rect.top() + 72, rect.width() - 16, 26), Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, title)
             p.setPen(QColor(COLORS["text-secondary"]))
             p.setFont(ui_font(11))
-            p.drawText(QRectF(rect.left() + 12, rect.top() + 104, rect.width() - 24, 52), Qt.AlignmentFlag.AlignCenter, sub)
+            p.drawText(QRectF(rect.left() + 10, rect.top() + 102, rect.width() - 20, 54), Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, sub)
             btn_r = QRectF(rect.center().x() - 56, rect.bottom() - 42, 112, 28)
             p.setBrush(QColor(COLORS["bg-elevated"]))
             p.setPen(QPen(QColor(COLORS["border-hairline"]), 1.0))
