@@ -1,0 +1,133 @@
+<mxfile host="app.diagrams.net" agent="FITQKM">
+  <diagram id="fitqkm-workflow-v1" name="FITQKM Workflow">
+    <mxGraphModel dx="1546" dy="1260" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1620" pageHeight="1120" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="desktop_box" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingTop=10;spacingLeft=18;fillColor=#F9FBFD;strokeColor=#4A6595;strokeWidth=1.8;dashed=1;dashPattern=6 4;fontFamily=Times New Roman;fontSize=15;fontColor=#274472;container=1;collapsible=0;" value="&lt;b&gt;ỨNG DỤNG DESKTOP FITQKM&lt;/b&gt;" vertex="1">
+          <mxGeometry height="940" width="656.79" x="460" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="studio_ui" parent="desktop_box" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#EBF3FF;strokeColor=#6C8EBF;strokeWidth=1.4;fontFamily=Times New Roman;spacing=6;" value="&lt;b style=&quot;font-size:13.5px;color:#1D3557;&quot;&gt;Giao diện Desktop Studio (PySide6 Dark Precision UI)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11.5px;color:#475569;&quot;&gt;Nạp ảnh · Chụp Camera FaceID · Sửa Mask/Pose · So sánh A/B · Kết nối Kaggle GPU Worker&lt;/span&gt;" vertex="1">
+          <mxGeometry height="54.467289719626166" width="458.5137735849056" x="99.13811320754716" y="42.16822429906542" as="geometry" />
+        </mxCell>
+        <mxCell id="input_person" parent="desktop_box" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#555555;strokeWidth=1.3;fontFamily=Times New Roman;spacing=6;" value="&lt;b style=&quot;font-size: 13px; color: rgb(30, 41, 59);&quot;&gt;Đầu vào ảnh người mẫu&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11.5px; color: rgb(71, 85, 105);&quot;&gt;Tệp ảnh tĩnh hoặc Chụp Webcam trực tiếp&lt;br&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="63.25233644859813" width="278.82594339622636" x="24.78452830188679" y="126.50467289719626" as="geometry" />
+        </mxCell>
+        <mxCell id="input_product" parent="desktop_box" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#555555;strokeWidth=1.3;fontFamily=Times New Roman;spacing=6;" value="&lt;b style=&quot;font-size:13px;color:#1E293B;&quot;&gt;Đầu vào ảnh trang phục sản phẩm&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11.5px;color:#475569;&quot;&gt;Ảnh trang phục thân trên phẳng (13 nhóm áo nam)&lt;br&gt;Hỗ trợ RGB / PNG có sẵn kênh Alpha&lt;/span&gt;" vertex="1">
+          <mxGeometry height="63.25233644859813" width="278.82594339622636" x="353.17952830188676" y="126.50467289719626" as="geometry" />
+        </mxCell>
+        <mxCell id="preprocess" parent="desktop_box" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#555555;strokeWidth=1.3;fontFamily=Times New Roman;spacing=6;" value="&lt;b style=&quot;font-size:13px;color:#1E293B;&quot;&gt;Tiền xử lý và kiểm tra chất lượng đầu vào&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11.5px;color:#475569;&quot;&gt;Chuẩn hóa EXIF · Chuyển không gian màu (RGB/RGBA/CIELAB) · Nội suy · Kiểm tra tư thế đứng thẳng chính diện&lt;/span&gt;" vertex="1">
+          <mxGeometry height="54.467289719626166" width="539.0634905660377" x="58.863254716981125" y="219.62616822429905" as="geometry" />
+        </mxCell>
+        <mxCell id="garment_analysis" parent="desktop_box" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#555555;strokeWidth=1.3;fontFamily=Times New Roman;spacing=6;" value="&lt;b style=&quot;font-size: 13px; color: rgb(30, 41, 59);&quot;&gt;Phân tích sản phẩm&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11.5px; color: rgb(71, 85, 105);&quot;&gt;• Garment Analysis&lt;br&gt;• Human Analysí&lt;br&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="84.33644859813084" width="278.82594339622636" x="188.98202830188677" y="303.9626168224299" as="geometry" />
+        </mxCell>
+        <mxCell id="controller" parent="desktop_box" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FDECC8;strokeColor=#C88A2E;strokeWidth=1.5;fontFamily=Times New Roman;spacing=6;" value="&lt;b style=&quot;font-size:13px;color:#7C4A03;&quot;&gt;Bộ điều phối xử lý (TryOnController) — Chọn động cơ &amp;amp; chế độ mặc&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11.5px;color:#6B4E16;&quot;&gt;Chế độ Tự động / Thay áo (Replace) / Mặc ngoài (Layer - Gile Torso Arm-Lock)&lt;/span&gt;" vertex="1">
+          <mxGeometry height="52.71028037383177" width="415.1408490566037" x="120.8245754716981" y="418.1682242990654" as="geometry" />
+        </mxCell>
+        <mxCell id="branch1" parent="desktop_box" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=8;fillColor=#F4F5F7;strokeColor=#666666;strokeWidth=1.4;fontFamily=Times New Roman;fontSize=13;fontColor=#1E293B;container=1;collapsible=0;" value="&lt;b&gt;Nhánh 1: Classic DIP (2D cổ điển)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="196.78504672897196" width="272.6298113207547" x="24.78452830188679" y="502.50467289719626" as="geometry" />
+        </mxCell>
+        <mxCell id="b1_warp" parent="branch1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#555555;strokeWidth=1.2;fontFamily=Times New Roman;" value="&lt;b style=&quot;font-size:12.5px;color:#1E293B;&quot;&gt;Biến dạng hình học (Piecewise Affine / TPS)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="36.89719626168224" width="247.8452830188679" x="12.392264150943396" y="33.38317757009346" as="geometry" />
+        </mxCell>
+        <mxCell id="b1_inpaint" parent="branch1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#555555;strokeWidth=1.2;fontFamily=Times New Roman;" value="&lt;b style=&quot;font-size:12.5px;color:#1E293B;&quot;&gt;Xử lý che khuất &amp;amp; Tái tạo (Skin-Aware Inpainting)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="36.89719626168224" width="247.8452830188679" x="12.392264150943396" y="87.85046728971963" as="geometry" />
+        </mxCell>
+        <mxCell id="b1_blend" parent="branch1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#555555;strokeWidth=1.2;fontFamily=Times New Roman;" value="&lt;b style=&quot;font-size:12.5px;color:#1E293B;&quot;&gt;Ghép ảnh (Edge-Aware CIELAB Blending)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="36.89719626168224" width="247.8452830188679" x="12.392264150943396" y="142.3177570093458" as="geometry" />
+        </mxCell>
+        <mxCell id="e_b1_1" edge="1" parent="branch1" source="b1_warp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.3;endArrow=classic;endFill=1;" target="b1_inpaint">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_b1_2" edge="1" parent="branch1" source="b1_inpaint" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.3;endArrow=classic;endFill=1;" target="b1_blend">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="branch2" parent="desktop_box" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=8;fillColor=#EDF4FF;strokeColor=#4D79C7;strokeWidth=1.8;fontFamily=Times New Roman;fontSize=13;fontColor=#1D4ED8;container=1;collapsible=0;" value="&lt;b&gt;Nhánh 2: CatVTON Hybrid (Luồng tối ưu mặc định)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="196.79" width="322.01" x="310" y="502.5" as="geometry" />
+        </mxCell>
+        <mxCell id="b2_mask" parent="branch2" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4D79C7;strokeWidth=1.3;fontFamily=Times New Roman;spacing=4;" value="&lt;b style=&quot;font-size:12.5px;color:#1E293B;&quot;&gt;Xây dựng Smart Agnostic Mask &amp;amp; Tham chiếu Warp&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#475569;&quot;&gt;Mặt nạ thích nghi tay áo/gile + Khóa vùng bảo vệ&lt;/span&gt;" vertex="1">
+          <mxGeometry height="54.46866071428571" width="295.7234693877551" x="13.143265306122448" y="33.38401785714286" as="geometry" />
+        </mxCell>
+        <mxCell id="b2_post" parent="branch2" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4D79C7;strokeWidth=1.3;fontFamily=Times New Roman;spacing=4;" value="&lt;b style=&quot;font-size: 12.5px; color: rgb(30, 41, 59);&quot;&gt;Hậu xử lý ảnh số (DIP Post-Guard)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px; color: rgb(71, 85, 105);&quot;&gt;Khóa 0 px vùng mặt/tóc/tay; Adaptive CIELAB bảo toàn màu&lt;br&gt;Unsharp Mask 3D cục bộ bảo toàn Logo/Chữ&lt;/span&gt;" vertex="1">
+          <mxGeometry height="65.01098214285715" width="295.7234693877551" x="13.143265306122448" y="115.96553571428572" as="geometry" />
+        </mxCell>
+        <mxCell id="e_b2_local" edge="1" parent="branch2" source="b2_mask" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748B;strokeWidth=1.2;dashed=1;dashPattern=4 3;endArrow=classic;endFill=1;fontFamily=Times New Roman;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#EDF4FF;" target="b2_post" value="Offline GPU local">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eval_box" parent="desktop_box" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#555555;strokeWidth=1.3;fontFamily=Times New Roman;spacing=6;" value="&lt;b style=&quot;font-size: 13px; color: rgb(30, 41, 59);&quot;&gt;Đánh giá chất lượng và độ phù hợp trực quan&lt;/b&gt;" vertex="1">
+          <mxGeometry height="54.467289719626166" width="458.5137735849056" x="99.13811320754716" y="736.1869158878504" as="geometry" />
+        </mxCell>
+        <mxCell id="display_box" parent="desktop_box" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#DCF5E7;strokeColor=#2E8B57;strokeWidth=1.5;fontFamily=Times New Roman;spacing=6;" value="&lt;b style=&quot;font-size: 13px; color: rgb(20, 83, 45);&quot;&gt;Hiển thị kết quả, So sánh A/B và Lưu trữ&lt;/b&gt;" vertex="1">
+          <mxGeometry height="75.55140186915888" width="458.5137735849056" x="99.13811320754716" y="827.5514018691589" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ui_person" edge="1" parent="desktop_box" source="studio_ui" style="edgeStyle=none;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.4;endArrow=classic;endFill=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="input_person">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ui_product" edge="1" parent="desktop_box" source="studio_ui" style="edgeStyle=none;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.4;endArrow=classic;endFill=1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="input_product">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_person_pre" edge="1" parent="desktop_box" source="input_person" style="edgeStyle=none;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.4;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.2;entryY=0;entryDx=0;entryDy=0;" target="preprocess">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_product_pre" edge="1" parent="desktop_box" source="input_product" style="edgeStyle=none;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.4;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.8;entryY=0;entryDx=0;entryDy=0;" target="preprocess">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pre_human" edge="1" parent="desktop_box" source="preprocess" style="edgeStyle=none;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.4;endArrow=classic;endFill=1;exitX=0.2;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="garment_analysis">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="164.1975" y="303.9626168224299" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_pre_garment" edge="1" parent="desktop_box" source="preprocess" style="edgeStyle=none;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.4;endArrow=classic;endFill=1;exitX=0.8;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="garment_analysis">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_garment_ctrl" edge="1" parent="desktop_box" source="garment_analysis" style="edgeStyle=none;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.4;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="controller">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ctrl_b1" edge="1" parent="desktop_box" source="controller" style="edgeStyle=none;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.4;endArrow=classic;endFill=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="branch1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ctrl_b2" edge="1" parent="desktop_box" source="controller" style="edgeStyle=none;rounded=0;html=1;strokeColor=#2563EB;strokeWidth=1.8;endArrow=classic;endFill=1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="branch2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_b1_eval" edge="1" parent="desktop_box" source="branch1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.4;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" target="eval_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_b2_eval" edge="1" parent="desktop_box" source="branch2" style="edgeStyle=none;rounded=0;html=1;strokeColor=#2563EB;strokeWidth=1.8;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" target="eval_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_eval_display" edge="1" parent="desktop_box" source="eval_box" style="edgeStyle=none;rounded=0;html=1;strokeColor=#2E8B57;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="display_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kaggle_box" parent="1" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=12;fillColor=#F2FBF8;strokeColor=#2B8A78;strokeWidth=1.8;dashed=1;dashPattern=6 4;fontFamily=Times New Roman;fontSize=14;fontColor=#0F5F4F;container=1;collapsible=0;" value="&lt;b&gt;DỊCH VỤ SINH ẢNH CATVTON&lt;/b&gt;&lt;br&gt;&lt;b&gt;(Kaggle Notebook)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="475" width="245" x="1145" y="395" as="geometry" />
+        </mxCell>
+        <mxCell id="k_gateway" parent="kaggle_box" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2B8A78;strokeWidth=1.3;fontFamily=Times New Roman;spacing=6;" value="&lt;b style=&quot;font-size: 12.5px; color: rgb(15, 95, 79);&quot;&gt;Cổng giao tiếp HTTP/JSON &amp;amp; Cloudflare Tunnel&lt;/b&gt;&lt;span style=&quot;font-size: 11.5px; color: rgb(46, 89, 80);&quot;&gt;&lt;br&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="77.63440860215053" width="214.16853932584272" x="15.415730337078653" y="73.54838709677419" as="geometry" />
+        </mxCell>
+        <mxCell id="k_engine" parent="kaggle_box" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#D3F5EC;strokeColor=#1E7A68;strokeWidth=1.5;fontFamily=Times New Roman;spacing=6;" value="&lt;b style=&quot;font-size:13px;color:#0A4D40;&quot;&gt;CatVTON Engine (768×1024)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11.5px;color:#1D594D;&quot;&gt;SD 1.5 Inpainting UNet + mix-48k-1024&lt;br&gt;sd-vae-ft-mse (FP32) · DDIM 20/35 bước&lt;br&gt;Sinh ảnh 3D: nếp gấp, ánh sáng, bóng đổ&lt;/span&gt;" vertex="1">
+          <mxGeometry height="112.36559139784946" width="214.16853932584272" x="15.415730337078653" y="187.9569892473118" as="geometry" />
+        </mxCell>
+        <mxCell id="k_response" parent="kaggle_box" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2B8A78;strokeWidth=1.3;fontFamily=Times New Roman;spacing=6;" value="&lt;b style=&quot;font-size:12.5px;color:#0F5F4F;&quot;&gt;Đóng gói và phản hồi ảnh kết quả&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11.5px;color:#2E5950;&quot;&gt;Trả ảnh PNG (Base64) kèm thông số thực thi&lt;br&gt;về ứng dụng Desktop để thực hiện&lt;br&gt;hậu xử lý DIP Post-Guard&lt;/span&gt;" vertex="1">
+          <mxGeometry height="106.23655913978494" width="214.16853932584272" x="15.415730337078653" y="337.09677419354836" as="geometry" />
+        </mxCell>
+        <mxCell id="e_k_1" edge="1" parent="kaggle_box" source="k_gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#1E7A68;strokeWidth=1.5;endArrow=classic;endFill=1;" target="k_engine">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_k_2" edge="1" parent="kaggle_box" source="k_engine" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#1E7A68;strokeWidth=1.5;endArrow=classic;endFill=1;" target="k_response">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_send_kaggle" edge="1" parent="1" source="b2_mask" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1E7A68;strokeWidth=1.8;endArrow=classic;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fontFamily=Times New Roman;fontSize=11.5;fontColor=#0F5F4F;labelBackgroundColor=#FFFFFF;" target="k_gateway" value="&lt;b&gt;Gửi ảnh&lt;br&gt;&amp;amp; Mask&lt;/b&gt;">
+          <mxGeometry relative="1" x="0.05" y="16" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_recv_kaggle" edge="1" parent="1" source="k_response" style="edgeStyle=none;rounded=0;html=1;strokeColor=#1E7A68;strokeWidth=1.8;endArrow=classic;endFill=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;fontFamily=Times New Roman;fontSize=11.5;fontColor=#0F5F4F;labelBackgroundColor=#FFFFFF;" target="b2_post" value="&lt;b&gt;Nhận ảnh&lt;br&gt;CatVTON&lt;/b&gt;">
+          <mxGeometry relative="1" x="-0.05" y="24" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
